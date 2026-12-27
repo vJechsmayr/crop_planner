@@ -925,6 +925,7 @@
 			"buy": 150,
 			"harvest": {},
 			"id": "cactus_fruit",
+			"indoors_only": true,
 			"index": "cactus_fruit",
 			"name": "Cactus Fruit",
 			"seasons": [
@@ -1178,8 +1179,23 @@
 				"name": "Harvey"
 			},
 			{
+				"day": 15,
+				"name": "Night Market",
+				"festival": true
+			},
+			{
+				"day": 16,
+				"name": "Night Market",
+				"festival": true
+			},
+			{
 				"day": 17,
 				"name": "Wizard"
+			},
+			{
+				"day": 17,
+				"name": "Night Market",
+				"festival": true
 			},
 			{
 				"day": 20,
