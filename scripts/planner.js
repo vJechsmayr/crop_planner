@@ -175,7 +175,8 @@ function planner_controller($scope){
 					$.each(season, function(ii, c_event){
 						c_event.season = s_index;
 						c_event = new CalendarEvent(c_event);
-						self.events[c_event.date] = c_event;						
+						if (self.events[c_event.date]) self.events[c_event.date].others.push(c_event);
+						else self.events[c_event.date] = c_event;						
 					});
 					
 					s_index++;
@@ -337,6 +338,9 @@ function planner_controller($scope){
 				// Update seasonal number of plantings
 				s_plant_total.plantings += plan.amount;
 				
+				// Crops with fixed harvest days: wait for the first one
+				while (first_harvest <= crop_end && !crop.is_harvest_day(first_harvest)) first_harvest++;
+				
 				// If first harvest of crop occurs after its
 				// growth season(s), continue $.each
 				if (first_harvest > crop_end) return;
@@ -351,6 +355,7 @@ function planner_controller($scope){
 					for (var i = 1; i <= regrowths; i++){
 						var regrow_date = first_harvest + (i * crop.regrow);
 						if (regrow_date > crop_end) break;
+						if (!crop.is_harvest_day(regrow_date)) continue;
 						harvests.push(new Harvest(plan, regrow_date, true));
 					}
 				}
@@ -470,6 +475,12 @@ function planner_controller($scope){
 
 						var targetFarm = farms[targetYearIndex];
 						if(!targetFarm) break;
+
+						// Crops with fixed harvest days: skip to the next one
+						if(!crop.is_harvest_day(localDay, true)){
+							globalHarvest++;
+							continue;
+						}
 
 						//Harvest Object with day in year
 						var harvest = new Harvest(plan, localDay, !isFirst);
@@ -752,7 +763,7 @@ function planner_controller($scope){
 	
 	// Filter crops that can be planted in the planner's drop down list
 	function planner_valid_crops(crop){
-		return crop.can_grow(self.cseason, true) || self.in_greenhouse();
+		return self.in_greenhouse() || crop.can_grow(self.cseason, true);
 	}
 	
 	
@@ -1092,6 +1103,8 @@ function planner_controller($scope){
 		self.stages = [];
 		self.regrow;
 		self.wild = false;
+		self.indoors_only = false;	// Only grows in greenhouse / on Ginger Island
+		self.harvest_days;			// Fixed days of the year the crop can be harvested on
 		
 		// Harvest data
 		self.harvest = {
@@ -1125,6 +1138,8 @@ function planner_controller($scope){
 			self.stages = data.stages;
 			self.regrow = data.regrow;
 			if (data.wild) self.wild = true;
+			if (data.indoors_only) self.indoors_only = true;
+			if (data.harvest.days) self.harvest_days = data.harvest.days;
 			
 			// Harvest data
 			if (data.harvest.min) self.harvest.min = data.harvest.min;
@@ -1144,6 +1159,14 @@ function planner_controller($scope){
 			// Calculate profit per day
 			var season_days = (self.end - self.start) + 1;
 			var regrowths = self.regrow ? Math.floor(((season_days - 1) - self.grow) / self.regrow) : 0;
+			if (self.harvest_days){
+				// Harvests after the first one when planted on the first day
+				regrowths = -1;
+				for (var i = 0; i < self.harvest_days.length; i++){
+					if (self.harvest_days[i] >= self.start + self.grow) regrowths++;
+				}
+				regrowths = Math.max(0, regrowths);
+			}
 			
 			var plantings = 1;
 			if (!regrowths) plantings = Math.floor((season_days - 1) / self.grow);
@@ -1155,7 +1178,7 @@ function planner_controller($scope){
 			
 			// Calculate fixed budget profit
 			var budget = 1000; // 1000g worth of seeds
-			var plantings = Math.floor(budget / self.buy);
+			var plantings = self.buy ? Math.floor(budget / self.buy) : 1; // free seeds: one planting
 			var growth_days = self.grow + (regrowths * (self.regrow ? self.regrow : 0));
 			
 			self.fixed_profit -= self.buy * plantings;
@@ -1186,6 +1209,7 @@ function planner_controller($scope){
 		}
 		
 		if (in_greenhouse && (date <= YEAR_DAYS)) return true;
+		if (this.indoors_only) return false;
 		if (is_season){
 			var season = date;
 			if (typeof season == "string") season = planner.get_season(season);
@@ -1193,6 +1217,19 @@ function planner_controller($scope){
 		} else {
 			return (date >= this.start) && (date <= this.end);
 		}
+	};
+	
+	// Check if crop can be harvested on a day of the year
+	// (only restricts crops with fixed harvest days, e.g. Tea Leaves)
+	Crop.prototype.is_harvest_day = function(date, indoors){
+		if (!this.harvest_days) return true;
+		for (var i = 0; i < this.harvest_days.length; i++){
+			var day = this.harvest_days[i];
+			if (day == date) return true;
+			// Indoors the same days of every season count (incl. winter)
+			if (indoors && ((day - 1) % SEASON_DAYS) == ((date - 1) % SEASON_DAYS)) return true;
+		}
+		return false;
 	};
 	
 	// Get url to Stardew Valley wiki
@@ -1556,17 +1593,9 @@ function planner_controller($scope){
 	Plan.prototype.get_grow_time = function(){
 		var stages = $.extend([], this.crop.stages);
 		
-		if (this.fertilizer.id == "speed_gro" || this.fertilizer.id == "delux_speed_gro" || planner.player.agriculturist){
+		if (this.fertilizer.growth_rate || planner.player.agriculturist){
 			// [SOURCE: StardewValley.TerrainFeatures/HoeDirt.cs : function plant]
-			var rate = 0;
-			switch (this.fertilizer.id){
-				case "speed_gro":
-					rate = 0.1;
-					break;
-				case "delux_speed_gro":
-					rate = 0.25;
-					break;
-			}
+			var rate = this.fertilizer.growth_rate || 0;
 			
 			// Agriculturist profession (ID 5)
 			if (planner.player.agriculturist) rate += 0.1;
@@ -1718,6 +1747,7 @@ function planner_controller($scope){
 		self.date;
 		self.name = "";
 		self.festival = false;
+		self.others = [];		// Other events on the same day
 		
 		
 		init();
@@ -1742,8 +1772,9 @@ function planner_controller($scope){
 	
 	// Get readable text of event
 	CalendarEvent.prototype.get_text = function(){
-		if (!this.festival) return this.name + "'s Birthday";
-		return this.name;
+		var text = this.festival ? this.name : this.name + "'s Birthday";
+		for (var i = 0; i < this.others.length; i++) text += " / " + this.others[i].get_text();
+		return text;
 	};
 	
 	
