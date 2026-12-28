@@ -189,6 +189,9 @@
 			<li ng-click="self.sidebar.open('cropinfo')" ng-class="{'active': self.sidebar.mode == 'cropinfo'}" title="Crop Info">
 				<i class="fa fa-pagelines"></i>
 			</li>
+			<li ng-click="self.sidebar.open('prices')" ng-class="{'active': self.sidebar.mode == 'prices'}" title="Sell Prices">
+				<i class="fa fa-money"></i>
+			</li>
 			<li ng-click="self.sidebar.open('settings')"  ng-class="{'active': self.sidebar.mode == 'settings'}" title="Settings">
 				<i class="fa fa-gear"></i>
 			</li>
@@ -300,6 +303,51 @@
 				</div>
 			</div>
 			<!-- [/SB_CROP_INFO] -->
+			
+			
+			<!-- [SB_PRICES] -->
+			<div id="sb_prices" class="panel panel-default sb_section" ng-class="{'active': self.sidebar.mode == 'prices'}">
+				<div class="panel-heading">
+					<div class="back" ng-click="self.sidebar.back()"><i class="fa fa-chevron-left" ></i></div>
+					<h3 class="panel-title">Sell Prices</h3>
+				</div>
+				<div class="panel-body">
+					<div class="filter">
+						<label title="Artisan goods worth 40% more"><input type="checkbox" ng-model="self.prices_settings.artisan"> Artisan profession</label>
+						<span class="text-muted" ng-show="self.player.tiller">Tiller bonus applied to crops</span>
+						<input type="text" class="form-control search" placeholder="Search" ng-model="self.prices_settings.search">
+					</div>
+					
+					<table class="table table-condensed crops">
+						<thead>
+							<tr>
+								<th ng-click="self.prices_set_sort('name')" colspan="2">Crop</th>
+								<th ng-click="self.prices_set_sort('regular')" title="Regular quality">Basic</th>
+								<th ng-click="self.prices_set_sort('silver')" title="Silver quality">Silver</th>
+								<th ng-click="self.prices_set_sort('gold')" title="Gold quality">Gold</th>
+								<th ng-click="self.prices_set_sort('preserves')" title="Preserves Jar: Jelly / Pickles">Jar</th>
+								<th ng-click="self.prices_set_sort('keg')" title="Keg: Wine / Juice">Keg</th>
+								<th ng-click="self.prices_set_sort('aged')" title="Aged in a Cask to iridium quality">Aged</th>
+							</tr>
+						</thead>
+						<tbody>
+							<tr ng-repeat="crop in self.crops_list | orderBy:self.prices_sort_value:self.prices_settings.order | filter: {name: self.prices_settings.search}" class="crop" ng-click="self.sidebar.open_crop(crop)">
+								<td width="1"><img ng-src="{{crop.get_image()}}"></td>
+								<td class="name">{{crop.name}}</td>
+								<td>{{self.get_price(crop, 'regular')}}g</td>
+								<td>{{self.get_price(crop, 'silver')}}g</td>
+								<td>{{self.get_price(crop, 'gold')}}g</td>
+								<td ng-repeat="key in ['preserves', 'keg', 'aged']" title="{{crop.products[key]}}">
+									<span ng-show="crop.prices[key] !== null">{{self.get_price(crop, key)}}g</span>
+									<span class="text-muted" ng-show="crop.prices[key] === null">&ndash;</span>
+									<div class="product" ng-show="key != 'aged' && crop.products[key]">{{crop.products[key]}}</div>
+								</td>
+							</tr>
+						</tbody>
+					</table>
+				</div>
+			</div>
+			<!-- [/SB_PRICES] -->
 			
 			
 			<!-- [SB_SETTINGS] -->
