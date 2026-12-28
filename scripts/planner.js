@@ -100,6 +100,17 @@ function planner_controller($scope){
 		use_fbp: false,
 	};
 	
+	// Sell prices sidebar settings
+	self.prices_settings = {
+		sort: "name",
+		order: false,
+		search: "",
+		artisan: false,		// Artisan profession: artisan goods worth 40% more
+	};
+	self.prices_set_sort = prices_set_sort;	// Set key to sort sell prices by
+	self.prices_sort_value = prices_sort_value;	// Value sell prices are sorted by
+	self.get_price = get_price;				// Get sell price of a crop or its artisan goods
+	
 	
 	/********************************
 		PLANNER INITIALIZATION
@@ -761,6 +772,37 @@ function planner_controller($scope){
 		}
 	}
 	
+	// Set key to sort sell prices by
+	function prices_set_sort(key){
+		if (self.prices_settings.sort == key){
+			self.prices_settings.order = !self.prices_settings.order;
+		} else {
+			self.prices_settings.sort = key;
+			self.prices_settings.order = false;
+		}
+	}
+	
+	// Value to sort the sell prices by (crops without the product first)
+	function prices_sort_value(crop){
+		var key = self.prices_settings.sort;
+		if (key == "name") return crop.name;
+		var price = crop.prices[key];
+		return price === null ? -1 : price;
+	}
+	
+	// Get sell price of a crop (key: regular/silver/gold) or of the
+	// artisan goods made from it (key: preserves/keg/aged), with
+	// profession bonuses applied; returns null if there is no such product
+	function get_price(crop, key){
+		var price = crop.prices[key];
+		if (price === null || price === undefined) return null;
+		
+		var raw = (key == "regular" || key == "silver" || key == "gold");
+		if (raw && self.player.tiller) return Math.floor(price * 1.1);
+		if (!raw && self.prices_settings.artisan) return Math.floor(price * 1.4);
+		return price;
+	}
+	
 	// Filter crops that can be planted in the planner's drop down list
 	function planner_valid_crops(crop){
 		return self.in_greenhouse() || crop.can_grow(self.cseason, true);
@@ -1103,6 +1145,9 @@ function planner_controller($scope){
 		self.stages = [];
 		self.regrow;
 		self.wild = false;
+		self.type = "";			// fruit / vegetable / flower
+		self.prices = {};		// Sell prices of the crop and its artisan goods
+		self.products = {};		// Names of the artisan goods
 		self.indoors_only = false;	// Only grows in greenhouse / on Ginger Island
 		self.harvest_days;			// Fixed days of the year the crop can be harvested on
 		
@@ -1154,6 +1199,37 @@ function planner_controller($scope){
 			self.grow = 0;
 			for (var i = 0; i < data.stages.length; i++){
 				self.grow += data.stages[i];
+			}
+			
+			// Sell prices of the crop and the artisan goods made from it
+			// Preserves Jar: 2 x base price + 50 (fruit: Jelly, vegetable: Pickles)
+			// Keg: fruit -> Wine (3 x base price), vegetable -> Juice (2.25 x base price)
+			// Cask: aged to iridium quality = 2 x base price of the Wine/Beer/Pale Ale
+			if (data.type) self.type = data.type;
+			self.prices = {
+				regular: self.get_sell(0),
+				silver: self.get_sell(1),
+				gold: self.get_sell(2),
+				preserves: null,
+				keg: null,
+				aged: null
+			};
+			
+			if (self.type == "fruit" || self.type == "vegetable"){
+				var is_fruit = self.type == "fruit";
+				self.prices.preserves = (2 * self.sell) + 50;
+				self.products.preserves = is_fruit ? "Jelly" : "Pickles";
+				self.prices.keg = Math.floor(self.sell * (is_fruit ? 3 : 2.25));
+				self.products.keg = is_fruit ? "Wine" : "Juice";
+				if (is_fruit) self.prices.aged = self.prices.keg * 2;
+			}
+			
+			// Crops with their own keg product (Beer, Pale Ale, Green Tea, Coffee)
+			if (data.keg){
+				self.prices.keg = data.keg.sell;
+				self.products.keg = data.keg.name;
+				if (data.keg.amount > 1) self.products.keg += " (" + data.keg.amount + " per item)";
+				self.prices.aged = data.keg.cask ? data.keg.sell * 2 : null;
 			}
 			
 			// Calculate profit per day
