@@ -422,6 +422,156 @@ header{
 	}
 }
 
+// Villagers sidebar
+#sb_villagers{
+	h4{
+		margin: 0 0 6px;
+	}
+	
+	.gift_bag{
+		margin-bottom: 12px;
+		
+		label{
+			font-weight: normal;
+		}
+		
+		.table{
+			margin-bottom: 6px;
+			font-size: 13px;
+		}
+		
+		.item{
+			font-weight: bold;
+			cursor: pointer;
+			white-space: nowrap;
+		}
+		
+		.fan{
+			display: inline-block;
+			margin-right: 8px;
+			white-space: nowrap;
+			
+			&.liked{
+				opacity: .6;
+			}
+			
+			img{
+				width: 16px;
+				height: 16px;
+				margin-right: 2px;
+			}
+		}
+		
+		.universal{
+			font-size: 12px;
+		}
+	}
+	
+	.search{
+		margin-bottom: 8px;
+	}
+	
+	.villager{
+		border-top: 1px solid #ddd;
+		font-size: 13px;
+		
+		.head{
+			display: flex;
+			align-items: flex-start;
+			padding: 6px 2px;
+			cursor: pointer;
+			
+			&:hover{
+				background-color: #fff;
+			}
+			
+			> img{
+				width: 32px;
+				height: 32px;
+				margin-right: 8px;
+				flex: none;
+			}
+			
+			.info{
+				flex: 1;
+			}
+			
+			.toggle{
+				color: #888;
+				margin: 4px 0 0 6px;
+			}
+		}
+		
+		.birthday{
+			color: #777;
+			margin-left: 6px;
+			text-transform: capitalize;
+		}
+		
+		.match{
+			background-color: #5cb85c;
+			color: #fff;
+			border-radius: 3px;
+			padding: 0 5px;
+			margin-left: 6px;
+			white-space: nowrap;
+			
+			&.liked{
+				background-color: #999;
+			}
+		}
+		
+		.loves .fa{
+			color: #d9534f;
+		}
+		
+		.details{
+			padding: 0 2px 10px 42px;
+			
+			> strong{
+				display: block;
+				margin-top: 8px;
+			}
+		}
+		
+		.intro{
+			color: #777;
+			font-size: 12px;
+			margin-bottom: 4px;
+		}
+		
+		.group_title{
+			cursor: pointer;
+			padding: 3px 0;
+			font-weight: bold;
+			
+			.fa{
+				width: 10px;
+			}
+		}
+		
+		.table{
+			margin-bottom: 6px;
+			font-size: 12px;
+			
+			th{
+				background-color: #eee;
+			}
+			
+			.time{
+				width: 48px;
+				white-space: nowrap;
+			}
+		}
+	}
+	
+	.source{
+		border-top: 1px solid #ddd;
+		padding-top: 8px;
+		font-size: 12px;
+	}
+}
+
 // Sell prices sidebar
 #sb_prices{
 	.filter{

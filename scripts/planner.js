@@ -1,7 +1,7 @@
 // CONSTANTS
 var SEASON_DAYS = 28;
 var YEAR_DAYS = SEASON_DAYS * 4;
-var VERSION = "3.2";	// Also update the ?v= parameters in index.html (cache busting)
+var VERSION = "3.3";	// Also update the ?v= parameters in index.html (cache busting)
 var DATA_VERSION = "3";
 
 
@@ -192,6 +192,26 @@ function planner_controller($scope){
 	self.prices_set_sort = prices_set_sort;	// Set key to sort sell prices by
 	self.prices_sort_value = prices_sort_value;	// Value sell prices are sorted by
 	self.get_price = get_price;				// Get sell price of a crop or its artisan goods
+	
+	// Villagers sidebar: gift tastes and schedules (villagers.json, loaded on first open)
+	self.villagers = {
+		loading: false,
+		loaded: false,
+		error: "",
+		list: [],
+		universal: [],		// Gifts everybody loves
+		search: "",
+		likes: false,		// Gift bag may also use liked gifts
+		bag: [],			// Smallest set of gifts that covers every villager
+		uncovered: [],
+		open: {},			// Expanded villagers
+		open_groups: {},	// Expanded schedule groups (villager id + group index)
+	};
+	self.load_villagers = load_villagers;
+	self.update_gift_bag = update_gift_bag;
+	self.villager_filter = villager_filter;
+	self.villager_match = villager_match;
+	self.item_names = item_names;
 	
 	
 	/********************************
@@ -999,6 +1019,116 @@ function planner_controller($scope){
 	}
 	
 	
+	// Load gift tastes and schedules of the villagers
+	function load_villagers(){
+		var data = self.villagers;
+		if (data.loaded || data.loading) return;
+		data.loading = true;
+		data.error = "";
+		
+		$.ajax({
+			url: "villagers.json?v=" + VERSION,
+			dataType: "json",
+			success: function(result){
+				data.list = result.villagers;
+				data.universal = result.universal_loves;
+				data.loaded = true;
+				data.loading = false;
+				update_gift_bag();
+				$scope.$apply();
+			},
+			error: function(){
+				data.loading = false;
+				data.error = "Could not load villagers.json";
+				$scope.$apply();
+			}
+		});
+	}
+	
+	// Smallest set of gifts so that every villager gets one they love (or like)
+	// Greedy set cover: always take the gift that pleases the most remaining villagers
+	function update_gift_bag(){
+		var data = self.villagers;
+		var items = {};
+		var remaining = {};
+		var remaining_count = 0;
+		
+		function add(villager, item, loved){
+			if (!items[item.en]) items[item.en] = {en: item.en, de: item.de, fans: {}};
+			if (!items[item.en].fans[villager.id]) items[item.en].fans[villager.id] = {villager: villager, loved: loved};
+		}
+		
+		$.each(data.list, function(i, villager){
+			remaining[villager.id] = true;
+			remaining_count++;
+			$.each(villager.loves, function(j, item){ add(villager, item, true); });
+			if (data.likes) $.each(villager.likes, function(j, item){ add(villager, item, false); });
+		});
+		
+		var bag = [];
+		while (remaining_count > 0){
+			var best = null;
+			var best_score = 0;
+			$.each(items, function(key, item){
+				// A loved gift counts slightly more than a liked one
+				var score = 0;
+				$.each(item.fans, function(id, fan){
+					if (remaining[id]) score += fan.loved ? 1.01 : 1;
+				});
+				if (score > best_score || (score == best_score && best && item.de < best.de)){
+					best = item;
+					best_score = score;
+				}
+			});
+			if (!best) break;
+			
+			var entry = {en: best.en, de: best.de, fans: []};
+			$.each(best.fans, function(id, fan){
+				if (!remaining[id]) return;
+				entry.fans.push(fan);
+				delete remaining[id];
+				remaining_count--;
+			});
+			bag.push(entry);
+		}
+		
+		data.bag = bag;
+		data.uncovered = $.grep(data.list, function(villager){ return remaining[villager.id]; });
+	}
+	
+	// Gift of a villager matching the search text, as text ("liebt Kürbis" / "mag Quarz")
+	// [returns a string: a new object per call would never settle in Angular's digest]
+	function villager_match(villager){
+		var search = $.trim(self.villagers.search).toLowerCase();
+		if (!search) return "";
+		
+		function find(list){
+			for (var i = 0; i < list.length; i++){
+				if (list[i].de.toLowerCase().indexOf(search) != -1 || list[i].en.toLowerCase().indexOf(search) != -1) return list[i];
+			}
+		}
+		
+		var item = find(villager.loves);
+		if (item) return "liebt " + item.de;
+		item = find(villager.likes);
+		if (item) return "mag " + item.de;
+		return "";
+	}
+	
+	// Search by villager name or by gift
+	function villager_filter(villager){
+		var search = $.trim(self.villagers.search).toLowerCase();
+		if (!search) return true;
+		if (villager.name.toLowerCase().indexOf(search) != -1 || villager.id.indexOf(search) != -1) return true;
+		return !!villager_match(villager);
+	}
+	
+	// List of gifts as text
+	function item_names(list){
+		return $.map(list, function(item){ return item.de; }).join(", ");
+	}
+	
+	
 	/********************************
 		CLASSES
 	********************************/
@@ -1064,6 +1194,7 @@ function planner_controller($scope){
 				// Set certain properties on open
 				if (planner.cseason.id != "winter")
 					planner.cinfo_settings.seasons = [planner.cseason.id];
+				if (view == "villagers") planner.load_villagers();
 			}
 			
 			// Set mode

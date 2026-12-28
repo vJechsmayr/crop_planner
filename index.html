@@ -9,15 +9,15 @@
 	
 	<link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.6/css/bootstrap.min.css" integrity="sha384-1q8mTJOASx8j1Au+a5WDVnPi2lkFfwwEAa8hDDdjZlpLegxhjVME1fgjWPGmkzs7" crossorigin="anonymous">
 	<link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/font-awesome/4.5.0/css/font-awesome.min.css">
-	<link rel="stylesheet" href="style.css?v=3.2">
+	<link rel="stylesheet" href="style.css?v=3.3">
 	
 	<script src="https://ajax.googleapis.com/ajax/libs/jquery/2.2.0/jquery.min.js"></script>
 	<script src="https://ajax.googleapis.com/ajax/libs/jqueryui/1.12.1/jquery-ui.min.js"></script>
 	<script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.6/js/bootstrap.min.js" integrity="sha384-0mSbJDEHialfmuBBQP6A4Qrprq5OVfW37PRR3j5ELqxss1yVqOtnepnHVP9aJ7xS" crossorigin="anonymous"></script>
 	<script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.5.5/angular.min.js"></script>
 	
-	<script src="scripts/checklist-model.js?v=3.2"></script>	
-	<script src="scripts/planner.js?v=3.2"></script>
+	<script src="scripts/checklist-model.js?v=3.3"></script>	
+	<script src="scripts/planner.js?v=3.3"></script>
 </head>
 <body ng-app="planner_app" ng-controller="planner_controller as self" ng-class="{'sidebar_open': self.sidebar.mode != ''}">
 	
@@ -192,6 +192,9 @@
 			<li ng-click="self.sidebar.open('prices')" ng-class="{'active': self.sidebar.mode == 'prices'}" title="Sell Prices">
 				<i class="fa fa-money"></i>
 			</li>
+			<li ng-click="self.sidebar.open('villagers')" ng-class="{'active': self.sidebar.mode == 'villagers'}" title="Villagers">
+				<i class="fa fa-heart"></i>
+			</li>
 			<li ng-click="self.sidebar.open('settings')"  ng-class="{'active': self.sidebar.mode == 'settings'}" title="Settings">
 				<i class="fa fa-gear"></i>
 			</li>
@@ -348,6 +351,93 @@
 				</div>
 			</div>
 			<!-- [/SB_PRICES] -->
+			
+			
+			<!-- [SB_VILLAGERS] -->
+			<div id="sb_villagers" class="panel panel-default sb_section" ng-class="{'active': self.sidebar.mode == 'villagers'}">
+				<div class="panel-heading">
+					<div class="back" ng-click="self.sidebar.back()"><i class="fa fa-chevron-left" ></i></div>
+					<h3 class="panel-title">Villagers</h3>
+				</div>
+				<div class="panel-body">
+					<div class="text-muted" ng-show="self.villagers.loading">Loading...</div>
+					<div class="alert alert-danger" ng-show="self.villagers.error">{{self.villagers.error}}</div>
+					
+					<div ng-if="self.villagers.loaded">
+						<!-- Gift bag -->
+						<div class="gift_bag">
+							<h4>Gift bag <small>{{self.villagers.bag.length}} gifts for all {{self.villagers.list.length}} villagers</small></h4>
+							<label title="Liked gifts give 45 friendship points, loved gifts 80"><input type="checkbox" ng-model="self.villagers.likes" ng-change="self.update_gift_bag()"> Liked gifts are enough</label>
+							<table class="table table-condensed">
+								<tbody>
+									<tr ng-repeat="item in self.villagers.bag">
+										<td class="item" ng-click="self.villagers.search = item.de" title="{{item.en}}">{{item.de}}</td>
+										<td>
+											<span class="fan" ng-repeat="fan in item.fans" ng-class="{'liked': !fan.loved}" title="{{fan.villager.name}} {{fan.loved ? 'liebt' : 'mag'}} {{item.de}}">
+												<img ng-src="images/people/{{fan.villager.id}}.png">{{fan.villager.name}}
+											</span>
+										</td>
+									</tr>
+								</tbody>
+							</table>
+							<div class="text-muted" ng-show="self.villagers.uncovered.length">No gift found for: <span ng-repeat="villager in self.villagers.uncovered">{{villager.name}}{{$last ? '' : ', '}}</span></div>
+							<div class="text-muted universal">
+								Everybody loves: {{self.item_names(self.villagers.universal)}}
+								<span ng-repeat="villager in self.villagers.list" ng-if="villager.not_loved.length">&ndash; not {{villager.name}}: {{villager.not_loved.join(', ')}} </span>
+							</div>
+						</div>
+						
+						<!-- Villager list -->
+						<input type="text" class="form-control search" placeholder="Search villager or gift" ng-model="self.villagers.search">
+						<div class="villager" ng-repeat="villager in self.villagers.list | filter: self.villager_filter" ng-class="{'open': self.villagers.open[villager.id]}">
+							<div class="head" ng-click="self.villagers.open[villager.id] = !self.villagers.open[villager.id]">
+								<img ng-src="images/people/{{villager.id}}.png">
+								<div class="info">
+									<div>
+										<strong>{{villager.name}}</strong>
+										<span class="birthday" title="Birthday"><i class="fa fa-birthday-cake"></i> {{villager.birthday.season}} {{villager.birthday.day}}</span>
+										<span class="match" ng-if="self.villager_match(villager)" ng-class="{'liked': self.villager_match(villager).indexOf('mag ') == 0}">{{self.villager_match(villager)}}</span>
+									</div>
+									<div class="loves" title="Loves"><i class="fa fa-heart"></i> {{self.item_names(villager.loves)}}</div>
+								</div>
+								<i class="fa toggle" ng-class="self.villagers.open[villager.id] ? 'fa-chevron-up' : 'fa-chevron-down'"></i>
+							</div>
+							
+							<div class="details" ng-if="self.villagers.open[villager.id]">
+								<div class="likes">
+									<strong><i class="fa fa-smile-o"></i> Likes</strong>
+									<div ng-show="villager.likes.length">{{self.item_names(villager.likes)}}</div>
+									<div class="text-muted" ng-show="villager.like_note">{{villager.like_note}}</div>
+								</div>
+								<div class="text-muted" ng-show="villager.not_loved.length">Does not love: {{villager.not_loved.join(', ')}}</div>
+								
+								<strong><i class="fa fa-clock-o"></i> Schedule</strong>
+								<div class="intro" ng-show="villager.schedule.intro">{{villager.schedule.intro}}</div>
+								<div class="group" ng-repeat="group in villager.schedule.groups" ng-init="key = villager.id + $index">
+									<div class="group_title" ng-click="self.villagers.open_groups[key] = !self.villagers.open_groups[key]">
+										<i class="fa" ng-class="self.villagers.open_groups[key] ? 'fa-caret-down' : 'fa-caret-right'"></i> {{group.title}}
+										<small class="text-muted">{{group.entries.length}}</small>
+									</div>
+									<div ng-if="self.villagers.open_groups[key]">
+										<table class="table table-condensed" ng-repeat="entry in group.entries">
+											<thead><tr><th colspan="2">{{entry.label}}</th></tr></thead>
+											<tbody>
+												<tr ng-repeat="row in entry.rows">
+													<td class="time">{{row[0]}}</td>
+													<td>{{row[1]}}</td>
+												</tr>
+											</tbody>
+										</table>
+									</div>
+								</div>
+							</div>
+						</div>
+						
+						<div class="text-muted source">Gift and schedule data: <a href="https://de.stardewvalleywiki.com" target="_blank">de.stardewvalleywiki.com</a> (CC BY-NC-SA 3.0)</div>
+					</div>
+				</div>
+			</div>
+			<!-- [/SB_VILLAGERS] -->
 			
 			
 			<!-- [SB_SETTINGS] -->
