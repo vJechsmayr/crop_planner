@@ -1,7 +1,7 @@
 // CONSTANTS
 var SEASON_DAYS = 28;
 var YEAR_DAYS = SEASON_DAYS * 4;
-var VERSION = "3.3";	// Also update the ?v= parameters in index.html (cache busting)
+var VERSION = "3.4";	// Also update the ?v= parameters in index.html (cache busting)
 var DATA_VERSION = "3";
 
 
@@ -202,6 +202,7 @@ function planner_controller($scope){
 		universal: [],		// Gifts everybody loves
 		search: "",
 		likes: false,		// Gift bag may also use liked gifts
+		no_cooking: false,	// Hide dishes that have to be cooked in the kitchen
 		bag: [],			// Smallest set of gifts that covers every villager
 		uncovered: [],
 		open: {},			// Expanded villagers
@@ -211,7 +212,7 @@ function planner_controller($scope){
 	self.update_gift_bag = update_gift_bag;
 	self.villager_filter = villager_filter;
 	self.villager_match = villager_match;
-	self.item_names = item_names;
+	self.gifts = gifts;
 	
 	
 	/********************************
@@ -1054,8 +1055,9 @@ function planner_controller($scope){
 		var remaining_count = 0;
 		
 		function add(villager, item, loved){
-			if (!items[item.en]) items[item.en] = {en: item.en, de: item.de, fans: {}};
-			if (!items[item.en].fans[villager.id]) items[item.en].fans[villager.id] = {villager: villager, loved: loved};
+			if (data.no_cooking && item.cooked) return;
+			if (!items[item.name]) items[item.name] = {name: item.name, image: item.image, fans: {}};
+			if (!items[item.name].fans[villager.id]) items[item.name].fans[villager.id] = {villager: villager, loved: loved};
 		}
 		
 		$.each(data.list, function(i, villager){
@@ -1075,14 +1077,14 @@ function planner_controller($scope){
 				$.each(item.fans, function(id, fan){
 					if (remaining[id]) score += fan.loved ? 1.01 : 1;
 				});
-				if (score > best_score || (score == best_score && best && item.de < best.de)){
+				if (score > best_score || (score == best_score && best && item.name < best.name)){
 					best = item;
 					best_score = score;
 				}
 			});
 			if (!best) break;
 			
-			var entry = {en: best.en, de: best.de, fans: []};
+			var entry = {name: best.name, image: best.image, fans: []};
 			$.each(best.fans, function(id, fan){
 				if (!remaining[id]) return;
 				entry.fans.push(fan);
@@ -1096,7 +1098,7 @@ function planner_controller($scope){
 		data.uncovered = $.grep(data.list, function(villager){ return remaining[villager.id]; });
 	}
 	
-	// Gift of a villager matching the search text, as text ("liebt Kürbis" / "mag Quarz")
+	// Gift of a villager matching the search text, as text ("loves Pumpkin" / "likes Quartz")
 	// [returns a string: a new object per call would never settle in Angular's digest]
 	function villager_match(villager){
 		var search = $.trim(self.villagers.search).toLowerCase();
@@ -1104,14 +1106,14 @@ function planner_controller($scope){
 		
 		function find(list){
 			for (var i = 0; i < list.length; i++){
-				if (list[i].de.toLowerCase().indexOf(search) != -1 || list[i].en.toLowerCase().indexOf(search) != -1) return list[i];
+				if (list[i].name.toLowerCase().indexOf(search) != -1) return list[i];
 			}
 		}
 		
-		var item = find(villager.loves);
-		if (item) return "liebt " + item.de;
-		item = find(villager.likes);
-		if (item) return "mag " + item.de;
+		var item = find(gifts(villager.loves));
+		if (item) return "loves " + item.name;
+		item = find(gifts(villager.likes));
+		if (item) return "likes " + item.name;
 		return "";
 	}
 	
@@ -1123,9 +1125,12 @@ function planner_controller($scope){
 		return !!villager_match(villager);
 	}
 	
-	// List of gifts as text
-	function item_names(list){
-		return $.map(list, function(item){ return item.de; }).join(", ");
+	// Gifts of a list that are shown: without cooked dishes if cooking is switched off
+	// [the filtered list is cached per list so Angular gets the same array every digest]
+	function gifts(list){
+		if (!self.villagers.no_cooking) return list;
+		if (!list.uncooked) list.uncooked = $.grep(list, function(item){ return !item.cooked; });
+		return list.uncooked;
 	}
 	
 	

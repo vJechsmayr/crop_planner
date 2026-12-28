@@ -1,34 +1,40 @@
 """
 Builds villagers.json (gift tastes and schedules of every villager) from the
-German Stardew Valley Wiki (https://de.stardewvalleywiki.com).
+Stardew Valley Wiki (https://stardewvalleywiki.com).
 
 Usage: python3 utils/update-villagers.py [cache_dir]
 	cache_dir - optional folder for the downloaded wiki pages (reused if present)
 
+Gift images are expected in images/gifts/<name>.png (lower case, words joined
+by underscores); the script lists the ones that are missing.
+
 The wiki content is licensed CC BY-NC-SA 3.0; villagers.json keeps that license.
 """
+import html
 import json
 import os
 import re
 import sys
 import time
+import unicodedata
 import urllib.parse
 import urllib.request
 
-API = "https://de.stardewvalleywiki.com/mediawiki/api.php?action=parse&prop=wikitext&format=json&redirects=1&page="
+API = "https://stardewvalleywiki.com/mediawiki/api.php?action=parse&prop=wikitext&format=json&redirects=1&page="
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 
 # Wiki pages whose title differs from the name used in config.json
-PAGES = {"Dwarf": "Zwerg", "Wizard": "Zauberer", "Elliot": "Elliott"}
+PAGES = {"Elliot": "Elliott"}
 
-SEASONS = {
-	"frühling": "spring", "spring": "spring",
-	"sommer": "summer", "summer": "summer",
-	"herbst": "fall", "fall": "fall",
-	"winter": "winter",
-}
-GROUP_TITLES = {"spring": "Frühling", "summer": "Sommer", "fall": "Herbst", "winter": "Winter", "all": "Ganzjährig", "other": "Abweichungen"}
-MARRIAGE = ("marriage", "ehe")
+SEASONS = ("spring", "summer", "fall", "winter")
+GROUP_TITLES = {"spring": "Spring", "summer": "Summer", "fall": "Fall", "winter": "Winter", "all": "All year", "other": "Deviations"}
+MARRIAGE = ("marriage",)
+
+
+def image_name(name):
+	"""File name of a gift image: "Rabbit's Foot" -> rabbits_foot, "Piña Colada" -> pina_colada"""
+	name = unicodedata.normalize("NFKD", name).encode("ascii", "ignore").decode("ascii")
+	return re.sub(r"[^a-z0-9]+", "_", name.lower().replace("'", "")).strip("_")
 
 
 def fetch(page, cache_dir):
@@ -53,7 +59,7 @@ def clean(text):
 	text = re.sub(r"<br\s*/?>", " ", text)
 	text = re.sub(r"<[^>]+>", "", text)
 	text = text.replace("'''", "").replace("''", "")
-	text = text.replace("&nbsp;", " ").replace("&times;", "×")
+	text = html.unescape(text).replace("\u00a0", " ")
 	return re.sub(r"\s+", " ", text).strip()
 
 
@@ -84,7 +90,9 @@ def parse_gifts(body):
 			continue
 		name = clean(cells[1])
 		if name:
-			items.append({"en": image.group(1).strip(), "de": name})
+			# Dishes made in the kitchen have "Cooking" as their source
+			cooked = len(cells) > 3 and "Cooking" in cells[3]
+			items.append({"name": name, "image": image_name(name), "cooked": cooked})
 	return items, note
 
 
@@ -93,9 +101,10 @@ def parse_rows(table):
 	rows = []
 	for row in re.split(r"^\|-.*$", table, flags=re.M):
 		row = "\n".join(line for line in row.split("\n") if not line.startswith("!") and not line.startswith("{|") and not line.startswith("|}"))
-		cells = [clean(c) for c in re.split(r"^\||\|\|", row.strip(), flags=re.M) if clean(c)]
+		cells = [re.sub(r"^\s*(?:style|class|colspan|rowspan)=\"[^\"]*\"\s*\|", "", c) for c in re.split(r"^\||\|\|", row.strip(), flags=re.M)]
+		cells = [clean(c) for c in cells if clean(c)]
 		if len(cells) >= 2:
-			rows.append([re.sub(r"\s*[Uu]hr\b", "", cells[0]).replace(".", ":"), " ".join(cells[1:])])
+			rows.append([cells[0], " ".join(cells[1:])])
 	return rows
 
 
@@ -122,7 +131,7 @@ def parse_schedule(body):
 		header = parts[i].strip().lower()
 		if header in MARRIAGE:
 			continue
-		group_id = SEASONS.get(header, "other")
+		group_id = header if header in SEASONS else "other"
 		entries = []
 		for label, extra, table in re.findall(r"^'''(.+?)'''([^\n]*)\n(\{\|.*?^\|\})", parts[i + 1], flags=re.S | re.M):
 			rows = parse_rows(table)
@@ -141,9 +150,9 @@ def main():
 	config = json.load(open(os.path.join(ROOT, "config.json"), encoding="utf-8"))
 	
 	# Gifts everybody loves
-	friendship = fetch("Freundschaft", cache_dir)
-	universal_loves, _ = parse_gifts(section(friendship, "Allgemein Geliebtes", 3).split("====")[0])
-	universal_names = set(item["en"] for item in universal_loves)
+	friendship = fetch("Friendship", cache_dir)
+	universal_names = re.findall(r"^\*\{\{Name\|([^}|]+)", section(friendship, "Universal Loves", 3).split("====")[0], re.M)
+	universal_loves = [{"name": name, "image": image_name(name), "cooked": False} for name in universal_names]
 	
 	villagers = []
 	for season in ("spring", "summer", "fall", "winter"):
@@ -154,32 +163,33 @@ def main():
 			page = PAGES.get(name, name)
 			text = fetch(page, cache_dir)
 			
-			gifts = section(text, "Geschenke", 2)
-			loves, love_note = parse_gifts(section(gifts, "Liebt", 3))
-			likes, like_note = parse_gifts(section(gifts, "Mag", 3))
+			gifts = section(text, "Gifts", 2)
+			loves, love_note = parse_gifts(section(gifts, "Love", 3))
+			likes, like_note = parse_gifts(section(gifts, "Like", 3))
 			
 			# Universally loved gifts this villager does not love
 			not_loved = []
-			for title in ("Mag", "Neutral", "Mag Nicht", "Hasst"):
+			for title in ("Like", "Neutral", "Dislike", "Hate"):
 				for item in parse_gifts(section(gifts, title, 3))[0]:
-					if item["en"] in universal_names:
-						not_loved.append(item["de"])
+					if item["name"] in universal_names:
+						not_loved.append(item["name"])
 			
-			schedule = section(text, "Tagesablauf", 2)
+			schedule = section(text, "Schedule", 2)
 			villagers.append({
 				"id": name.lower(),
 				"name": page,
 				"birthday": {"season": season, "day": event["day"]},
-				"loves": [item for item in loves if item["en"] not in universal_names],
+				"loves": [item for item in loves if item["name"] not in universal_names],
 				"likes": likes,
 				"like_note": like_note,
 				"not_loved": sorted(set(not_loved)),
 				"schedule": parse_schedule(schedule),
 			})
 	
-	villagers.sort(key=lambda v: v["name"])
+	# Sorted by birthday (config.json lists the events of a season by day)
+	villagers.sort(key=lambda v: (SEASONS.index(v["birthday"]["season"]), v["birthday"]["day"]))
 	data = {
-		"source": "https://de.stardewvalleywiki.com",
+		"source": "https://stardewvalleywiki.com",
 		"license": "CC BY-NC-SA 3.0",
 		"universal_loves": universal_loves,
 		"villagers": villagers,
@@ -187,6 +197,20 @@ def main():
 	path = os.path.join(ROOT, "villagers.json")
 	json.dump(data, open(path, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
 	print("Wrote %d villagers to villagers.json (%d KB)" % (len(villagers), os.path.getsize(path) // 1024))
+	
+	# Gift images that still have to be added
+	gifts = {}
+	for villager in villagers:
+		for item in villager["loves"] + villager["likes"]:
+			gifts[item["image"]] = item["name"]
+	for item in universal_loves:
+		gifts[item["image"]] = item["name"]
+	folder = os.path.join(ROOT, "images", "gifts")
+	existing = set(os.listdir(folder)) if os.path.isdir(folder) else set()
+	missing = sorted(image for image in gifts if image + ".png" not in existing)
+	print("%d gifts, %d images missing in images/gifts/:" % (len(gifts), len(missing)))
+	for image in missing:
+		print("\t%s.png\t(%s)" % (image, gifts[image]))
 
 
 if __name__ == "__main__":

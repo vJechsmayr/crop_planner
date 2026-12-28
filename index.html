@@ -9,15 +9,15 @@
 	
 	<link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.6/css/bootstrap.min.css" integrity="sha384-1q8mTJOASx8j1Au+a5WDVnPi2lkFfwwEAa8hDDdjZlpLegxhjVME1fgjWPGmkzs7" crossorigin="anonymous">
 	<link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/font-awesome/4.5.0/css/font-awesome.min.css">
-	<link rel="stylesheet" href="style.css?v=3.3">
+	<link rel="stylesheet" href="style.css?v=3.4">
 	
 	<script src="https://ajax.googleapis.com/ajax/libs/jquery/2.2.0/jquery.min.js"></script>
 	<script src="https://ajax.googleapis.com/ajax/libs/jqueryui/1.12.1/jquery-ui.min.js"></script>
 	<script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.6/js/bootstrap.min.js" integrity="sha384-0mSbJDEHialfmuBBQP6A4Qrprq5OVfW37PRR3j5ELqxss1yVqOtnepnHVP9aJ7xS" crossorigin="anonymous"></script>
 	<script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.5.5/angular.min.js"></script>
 	
-	<script src="scripts/checklist-model.js?v=3.3"></script>	
-	<script src="scripts/planner.js?v=3.3"></script>
+	<script src="scripts/checklist-model.js?v=3.4"></script>	
+	<script src="scripts/planner.js?v=3.4"></script>
 </head>
 <body ng-app="planner_app" ng-controller="planner_controller as self" ng-class="{'sidebar_open': self.sidebar.mode != ''}">
 	
@@ -368,12 +368,13 @@
 						<div class="gift_bag">
 							<h4>Gift bag <small>{{self.villagers.bag.length}} gifts for all {{self.villagers.list.length}} villagers</small></h4>
 							<label title="Liked gifts give 45 friendship points, loved gifts 80"><input type="checkbox" ng-model="self.villagers.likes" ng-change="self.update_gift_bag()"> Liked gifts are enough</label>
+							<label title="Hides every dish that has to be cooked in the kitchen"><input type="checkbox" ng-model="self.villagers.no_cooking" ng-change="self.update_gift_bag()"> No cooking</label>
 							<table class="table table-condensed">
 								<tbody>
 									<tr ng-repeat="item in self.villagers.bag">
-										<td class="item" ng-click="self.villagers.search = item.de" title="{{item.en}}">{{item.de}}</td>
+										<td class="item" ng-click="self.villagers.search = item.name"><img ng-src="images/gifts/{{item.image}}.png" onerror="this.style.display='none'">{{item.name}}</td>
 										<td>
-											<span class="fan" ng-repeat="fan in item.fans" ng-class="{'liked': !fan.loved}" title="{{fan.villager.name}} {{fan.loved ? 'liebt' : 'mag'}} {{item.de}}">
+											<span class="fan" ng-repeat="fan in item.fans" ng-class="{'liked': !fan.loved}" title="{{fan.villager.name}} {{fan.loved ? 'loves' : 'likes'}} {{item.name}}">
 												<img ng-src="images/people/{{fan.villager.id}}.png">{{fan.villager.name}}
 											</span>
 										</td>
@@ -382,7 +383,7 @@
 							</table>
 							<div class="text-muted" ng-show="self.villagers.uncovered.length">No gift found for: <span ng-repeat="villager in self.villagers.uncovered">{{villager.name}}{{$last ? '' : ', '}}</span></div>
 							<div class="text-muted universal">
-								Everybody loves: {{self.item_names(self.villagers.universal)}}
+								Everybody loves: <span class="gift" ng-repeat="item in self.gifts(self.villagers.universal)" title="{{item.cooked ? 'Cooked in the kitchen' : ''}}"><img ng-src="images/gifts/{{item.image}}.png" onerror="this.style.display='none'">{{item.name}}{{$last ? '' : ', '}}</span>
 								<span ng-repeat="villager in self.villagers.list" ng-if="villager.not_loved.length">&ndash; not {{villager.name}}: {{villager.not_loved.join(', ')}} </span>
 							</div>
 						</div>
@@ -396,9 +397,9 @@
 									<div>
 										<strong>{{villager.name}}</strong>
 										<span class="birthday" title="Birthday"><i class="fa fa-birthday-cake"></i> {{villager.birthday.season}} {{villager.birthday.day}}</span>
-										<span class="match" ng-if="self.villager_match(villager)" ng-class="{'liked': self.villager_match(villager).indexOf('mag ') == 0}">{{self.villager_match(villager)}}</span>
+										<span class="match" ng-if="self.villager_match(villager)" ng-class="{'liked': self.villager_match(villager).indexOf('likes ') == 0}">{{self.villager_match(villager)}}</span>
 									</div>
-									<div class="loves" title="Loves"><i class="fa fa-heart"></i> {{self.item_names(villager.loves)}}</div>
+									<div class="loves" title="Loves"><i class="fa fa-heart"></i> <span class="gift" ng-repeat="item in self.gifts(villager.loves)" title="{{item.cooked ? 'Cooked in the kitchen' : ''}}"><img ng-src="images/gifts/{{item.image}}.png" onerror="this.style.display='none'">{{item.name}}{{$last ? '' : ', '}}</span><span class="text-muted" ng-show="!self.gifts(villager.loves).length">only cooked dishes</span></div>
 								</div>
 								<i class="fa toggle" ng-class="self.villagers.open[villager.id] ? 'fa-chevron-up' : 'fa-chevron-down'"></i>
 							</div>
@@ -406,7 +407,7 @@
 							<div class="details" ng-if="self.villagers.open[villager.id]">
 								<div class="likes">
 									<strong><i class="fa fa-smile-o"></i> Likes</strong>
-									<div ng-show="villager.likes.length">{{self.item_names(villager.likes)}}</div>
+									<div ng-show="villager.likes.length"><span class="gift" ng-repeat="item in self.gifts(villager.likes)" title="{{item.cooked ? 'Cooked in the kitchen' : ''}}"><img ng-src="images/gifts/{{item.image}}.png" onerror="this.style.display='none'">{{item.name}}{{$last ? '' : ', '}}</span></div>
 									<div class="text-muted" ng-show="villager.like_note">{{villager.like_note}}</div>
 								</div>
 								<div class="text-muted" ng-show="villager.not_loved.length">Does not love: {{villager.not_loved.join(', ')}}</div>
@@ -433,7 +434,7 @@
 							</div>
 						</div>
 						
-						<div class="text-muted source">Gift and schedule data: <a href="https://de.stardewvalleywiki.com" target="_blank">de.stardewvalleywiki.com</a> (CC BY-NC-SA 3.0)</div>
+						<div class="text-muted source">Gift and schedule data: <a href="https://stardewvalleywiki.com" target="_blank">stardewvalleywiki.com</a> (CC BY-NC-SA 3.0)</div>
 					</div>
 				</div>
 			</div>
