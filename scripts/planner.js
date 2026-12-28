@@ -1,7 +1,7 @@
 // CONSTANTS
 var SEASON_DAYS = 28;
 var YEAR_DAYS = SEASON_DAYS * 4;
-var VERSION = "3.0";
+var VERSION = "3.1";	// Also update the ?v= parameters in index.html (cache busting)
 var DATA_VERSION = "3";
 
 
@@ -151,7 +151,7 @@ function planner_controller($scope){
 			console.log("Development mode enabled.");
 			
 			// Update CSS every 400 ms
-			var stylesheet = $("link[href='style.css']");
+			var stylesheet = $("link[href^='style.css']");
 			var stylesheet_url = stylesheet.attr("href");
 			setInterval(function(){
 				var time = Date.now();
@@ -161,7 +161,7 @@ function planner_controller($scope){
 		
 		// Load planner config data
 		$.ajax({
-			url: "config.json",
+			url: "config.json?v=" + VERSION,
 			dataType: "json",
 			success: function(config){
 				self.config = config;
