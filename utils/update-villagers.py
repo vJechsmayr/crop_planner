@@ -16,6 +16,7 @@ import os
 import re
 import sys
 import time
+import unicodedata
 import urllib.parse
 import urllib.request
 
@@ -31,7 +32,8 @@ MARRIAGE = ("marriage",)
 
 
 def image_name(name):
-	"""File name of a gift image: "Rabbit's Foot" -> rabbits_foot"""
+	"""File name of a gift image: "Rabbit's Foot" -> rabbits_foot, "Piña Colada" -> pina_colada"""
+	name = unicodedata.normalize("NFKD", name).encode("ascii", "ignore").decode("ascii")
 	return re.sub(r"[^a-z0-9]+", "_", name.lower().replace("'", "")).strip("_")
 
 
