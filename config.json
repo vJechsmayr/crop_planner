@@ -821,7 +821,7 @@
 			"harvest": {},
 			"id": "carrot",
 			"type": "vegetable",
-			"index": "carrot",
+			"index": "CarrotSeeds",
 			"name": "Carrot",
 			"seasons": [
 				"spring"
@@ -838,7 +838,7 @@
 			"harvest": {},
 			"id": "rice",
 			"type": "vegetable",
-			"index": "rice",
+			"index": 273,
 			"name": "Rice",
 			"seasons": [
 				"spring"
@@ -856,7 +856,7 @@
 			"harvest": {},
 			"id": "summer_squash",
 			"type": "vegetable",
-			"index": "summer_squash",
+			"index": "SummerSquashSeeds",
 			"name": "Summer Squash",
 			"seasons": [
 				"summer"
@@ -876,7 +876,7 @@
 			"harvest": {},
 			"id": "broccoli",
 			"type": "vegetable",
-			"index": "broccoli",
+			"index": "BroccoliSeeds",
 			"name": "Broccoli",
 			"seasons": [
 				"fall"
@@ -895,7 +895,7 @@
 			"harvest": {},
 			"id": "powdermelon",
 			"type": "fruit",
-			"index": "powdermelon",
+			"index": "PowdermelonSeeds",
 			"name": "Powdermelon",
 			"seasons": [
 				"winter"
@@ -914,7 +914,7 @@
 			"harvest": {},
 			"id": "pineapple",
 			"type": "fruit",
-			"index": "pineapple",
+			"index": 833,
 			"name": "Pineapple",
 			"regrow": 7,
 			"seasons": [
@@ -934,7 +934,7 @@
 			"harvest": {},
 			"id": "taro_root",
 			"type": "vegetable",
-			"index": "taro_root",
+			"index": 831,
 			"name": "Taro Root",
 			"seasons": [
 				"summer"
@@ -953,7 +953,7 @@
 			"id": "tea_leaves",
 			"type": "vegetable",
 			"keg": {"name": "Green Tea", "sell": 100},
-			"index": "tea_leaves",
+			"index": 251,
 			"name": "Tea Leaves",
 			"seasons": [
 				"spring",
@@ -973,7 +973,7 @@
 			"id": "cactus_fruit",
 			"type": "fruit",
 			"indoors_only": true,
-			"index": "cactus_fruit",
+			"index": 802,
 			"name": "Cactus Fruit",
 			"seasons": [
 				"spring",
@@ -1001,29 +1001,34 @@
 		{
 			"buy": 100,
 			"id": "basic_fertilizer",
+			"index": 368,
 			"name": "Basic Fertilizer"
 		},
 		{
 			"buy": 150,
 			"id": "quality_fertilizer",
+			"index": 369,
 			"name": "Quality Fertilizer"
 		},
 		{
 			"buy": 100,
 			"growth_rate": 0.1,
 			"id": "speed_gro",
+			"index": 465,
 			"name": "Speed-Gro"
 		},
 		{
 			"buy": 150,
 			"growth_rate": 0.25,
 			"id": "delux_speed_gro",
+			"index": 466,
 			"name": "Delux Speed-Gro"
 		},
 		{
 			"buy": 0,
 			"growth_rate": 0.33,
 			"id": "hyper_speed_gro",
+			"index": 918,
 			"name": "Hyper Speed-Gro"
 		}
 	],
