@@ -79,6 +79,9 @@ try {
 		if (!has_file("images/people", villager.id + ".png")) errors.push("villagers.json: missing images/people/" + villager.id + ".png");
 		if (!Array.isArray(villager.loves) || !villager.loves.length) errors.push("villagers.json: " + villager.id + " has no loved gifts");
 		if (!Array.isArray(villager.likes)) errors.push("villagers.json: " + villager.id + " has no likes list");
+		(villager.loves || []).concat(villager.likes || []).forEach(function(item){
+			if (!has_file("images/gifts", item.image + ".png")) errors.push("villagers.json: missing images/gifts/" + item.image + ".png");
+		});
 		if (!villager.schedule || !Array.isArray(villager.schedule.groups)) errors.push("villagers.json: " + villager.id + " has no schedule");
 	});
 } catch (e){
