@@ -9,15 +9,15 @@
 	
 	<link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.6/css/bootstrap.min.css" integrity="sha384-1q8mTJOASx8j1Au+a5WDVnPi2lkFfwwEAa8hDDdjZlpLegxhjVME1fgjWPGmkzs7" crossorigin="anonymous">
 	<link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/font-awesome/4.5.0/css/font-awesome.min.css">
-	<link rel="stylesheet" href="style.css?v=3.1">
+	<link rel="stylesheet" href="style.css?v=3.2">
 	
 	<script src="https://ajax.googleapis.com/ajax/libs/jquery/2.2.0/jquery.min.js"></script>
 	<script src="https://ajax.googleapis.com/ajax/libs/jqueryui/1.12.1/jquery-ui.min.js"></script>
 	<script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.6/js/bootstrap.min.js" integrity="sha384-0mSbJDEHialfmuBBQP6A4Qrprq5OVfW37PRR3j5ELqxss1yVqOtnepnHVP9aJ7xS" crossorigin="anonymous"></script>
 	<script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.5.5/angular.min.js"></script>
 	
-	<script src="scripts/checklist-model.js?v=3.1"></script>	
-	<script src="scripts/planner.js?v=3.1"></script>
+	<script src="scripts/checklist-model.js?v=3.2"></script>	
+	<script src="scripts/planner.js?v=3.2"></script>
 </head>
 <body ng-app="planner_app" ng-controller="planner_controller as self" ng-class="{'sidebar_open': self.sidebar.mode != ''}">
 	
@@ -411,6 +411,33 @@
 					<br>
 					<div class="btn btn-default" ng-click="self.sidebar.legacy_import_data()"><i class="fa fa-repeat"></i> Import Planner v1 Data</div>
 					
+					<hr>
+					
+					<div class="save_import">
+						<h4>Import from Save File</h4>
+						<p class="text-muted">
+							Adds the crops currently growing on your farm, in the greenhouse and on Ginger Island to the year shown in the planner.
+							Pick the file named like your save folder (<code>FarmName_123456789</code>, no extension) from
+							<code>%AppData%\StardewValley\Saves</code> (Windows) or <code>~/.config/StardewValley/Saves</code> (Mac/Linux).
+							The file is only read in your browser.
+						</p>
+						<label><input type="checkbox" ng-model="self.sidebar.save_import.clear"> Clear this year's plans first (otherwise the crops are added on top)</label>
+						<div class="btn btn-default" ng-click="self.sidebar.import_save_file()"><i class="fa fa-folder-open"></i> Import from Save File</div>
+						
+						<div class="alert alert-danger" ng-show="self.sidebar.save_import.error">{{self.sidebar.save_import.error}}</div>
+						<div class="alert alert-success" ng-show="self.sidebar.save_import.result">
+							Imported {{self.sidebar.save_import.result.plans}} plan(s) with {{self.sidebar.save_import.result.crops}} crop(s)
+							from {{self.sidebar.save_import.result.season}} {{self.sidebar.save_import.result.day}}, Year {{self.sidebar.save_import.result.year}}.
+							<div ng-show="self.sidebar.save_import.result.unknown">
+								Skipped {{self.sidebar.save_import.result.unknown}} crop(s) the planner does not know
+								(seed id: {{self.sidebar.save_import.result.unknown_ids.join(', ')}}).
+							</div>
+							<div ng-show="self.sidebar.save_import.result.dead">Skipped {{self.sidebar.save_import.result.dead}} dead crop(s).</div>
+							<div ng-show="self.sidebar.save_import.result.adjusted">
+								{{self.sidebar.save_import.result.adjusted}} crop(s) were planted before this year and were placed on day 1.
+							</div>
+						</div>
+					</div>
 					
 					<hr>
 					

@@ -1,7 +1,7 @@
 // CONSTANTS
 var SEASON_DAYS = 28;
 var YEAR_DAYS = SEASON_DAYS * 4;
-var VERSION = "3.1";	// Also update the ?v= parameters in index.html (cache busting)
+var VERSION = "3.2";	// Also update the ?v= parameters in index.html (cache busting)
 var DATA_VERSION = "3";
 
 
@@ -22,6 +22,87 @@ function LOAD_JSON(key, raw_json){
 function round(num, decimals){
 	decimals = Math.pow(10, decimals || 0);
 	return Math.round(num * decimals) / decimals;
+}
+
+
+// Read the planted crops and the current date from a Stardew Valley
+// save file (XML). Returns {season, day, year, crops: [...]} or throws.
+function PARSE_SAVE_FILE(xml_text){
+	var doc = new DOMParser().parseFromString(xml_text, "text/xml");
+	var root = doc.documentElement;
+	if (!root || root.nodeName != "SaveGame" || doc.getElementsByTagName("parsererror").length)
+		throw new Error("This is not a Stardew Valley save file.");
+	
+	// Direct child element by name
+	function child(node, name){
+		for (var i = 0; i < node.childNodes.length; i++){
+			if (node.childNodes[i].nodeName == name) return node.childNodes[i];
+		}
+		return null;
+	}
+	
+	// Text of a direct child element
+	function text(node, name){
+		var el = child(node, name);
+		return el ? el.textContent.trim() : "";
+	}
+	
+	// Item ids are numbers in older saves and strings such as "(O)465" in 1.6
+	function item_id(value){
+		return String(value || "").replace(/^\([A-Za-z]+\)/, "").trim().toLowerCase();
+	}
+	
+	// Current date
+	var seasons = ["spring", "summer", "fall", "winter"];
+	var player = child(root, "player");
+	var season = seasons.indexOf(text(root, "currentSeason").toLowerCase());
+	if (season == -1 && player) season = parseInt(text(player, "seasonForSaveGame"));
+	var day = parseInt(text(root, "dayOfMonth")) || (player && parseInt(text(player, "dayOfMonthForSaveGame")));
+	var year = parseInt(text(root, "year")) || (player && parseInt(text(player, "yearForSaveGame"))) || 1;
+	if (!(season >= 0 && season <= 3) || !(day >= 1 && day <= SEASON_DAYS))
+		throw new Error("Could not read the current date from the save file.");
+	
+	// Locations the planner knows; the greenhouse is a top-level location
+	// in older saves and the interior of a farm building since 1.6
+	var farms = {"farm": "farm", "greenhouse": "greenhouse", "islandwest": "ginger_island"};
+	var locations = [];
+	$.each(["GameLocation", "indoors"], function(i, tag){
+		var nodes = doc.getElementsByTagName(tag);
+		for (var n = 0; n < nodes.length; n++) locations.push(nodes[n]);
+	});
+	
+	var crops = [];
+	$.each(locations, function(i, location){
+		var farm = farms[text(location, "name").toLowerCase()];
+		var features = child(location, "terrainFeatures");
+		if (!farm || !features) return;
+		
+		var crop_nodes = features.getElementsByTagName("crop");
+		for (var n = 0; n < crop_nodes.length; n++){
+			var node = crop_nodes[n];
+			if (!child(node, "phaseDays")) continue; // empty tilled soil
+			
+			var phases = [];
+			var phase_days = child(node, "phaseDays");
+			for (var p = 0; p < phase_days.childNodes.length; p++){
+				if (phase_days.childNodes[p].nodeType == 1) phases.push(parseInt(phase_days.childNodes[p].textContent));
+			}
+			
+			crops.push({
+				farm: farm,
+				seed: item_id(text(node, "seedIndex") || text(node, "netSeedIndex")),
+				fertilizer: item_id(text(node.parentNode, "fertilizer")),
+				phases: phases,
+				phase: parseInt(text(node, "currentPhase")) || 0,
+				day: parseInt(text(node, "dayOfCurrentPhase")) || 0,
+				full_grown: text(node, "fullGrown") == "true",
+				dead: text(node, "dead") == "true",
+				forage: text(node, "forageCrop") == "true"
+			});
+		}
+	});
+	
+	return {season: season, day: day, year: year, crops: crops};
 }
 
 
@@ -72,6 +153,7 @@ function planner_controller($scope){
 	self.remove_plan = remove_plan;
 	self.clear_season = clear_season;
 	self.clear_year = clear_year;
+	self.import_save_file = import_save_file;	// Import crops from a game save file
 	self.clear_all = clear_all;
 	self.open_plans = open_plans;
 	
@@ -633,6 +715,114 @@ function planner_controller($scope){
 		update(year, full_update);
 	}
 	
+	// Import the crops currently growing in a Stardew Valley save file into
+	// the current year; returns a summary of what was imported
+	function import_save_file(xml_text, clear_first){
+		var save = PARSE_SAVE_FILE(xml_text);
+		var today = (save.season * SEASON_DAYS) + save.day;
+		var year = self.cyear;
+		
+		// Look up crops/fertilizers by their in-game item id
+		var crops_by_seed = {};
+		$.each(self.crops_list, function(i, crop){
+			if (crop.index !== undefined) crops_by_seed[String(crop.index).toLowerCase()] = crop;
+		});
+		var fertilizer_by_item = {};
+		$.each(self.fertilizer, function(id, fertilizer){
+			if (fertilizer.index !== undefined) fertilizer_by_item[String(fertilizer.index)] = fertilizer;
+		});
+		
+		var result = {plans: 0, crops: 0, dead: 0, forage: 0, unknown: 0, unknown_ids: [], adjusted: 0};
+		var groups = {}; // one plan per year, farm, date, crop and fertilizer
+		
+		$.each(save.crops, function(i, entry){
+			if (entry.dead){ result.dead++; return; }
+			if (entry.forage){ result.forage++; return; }
+			
+			var crop = crops_by_seed[entry.seed];
+			if (!crop){
+				result.unknown++;
+				var seed_name = entry.seed || "?";
+				if (result.unknown_ids.indexOf(seed_name) == -1) result.unknown_ids.push(seed_name);
+				return;
+			}
+			
+			var fertilizer = fertilizer_by_item[entry.fertilizer] || self.fertilizer["none"];
+			
+			// The last phase of a crop is its harvestable state
+			var growth_phases = entry.phases.slice(0, Math.max(0, entry.phases.length - 1));
+			var growing = entry.phase < growth_phases.length;
+			
+			var date;
+			var target_year = year;
+			if (growing){
+				// Days since planting = completed phases + days in current phase
+				var elapsed = entry.day;
+				for (var p = 0; p < entry.phase; p++) elapsed += growth_phases[p];
+				date = today - elapsed;
+				
+				// Planted last year (greenhouse / Ginger Island)
+				if (date < 1){
+					var previous = year.previous();
+					if (previous){
+						target_year = previous;
+						date += YEAR_DAYS;
+					}
+					if (date < 1){
+						date = 1;
+						result.adjusted++;
+					}
+				}
+			} else {
+				// Mature crop: its real plant date is unknown, so use the latest
+				// one that puts the next harvest on the right day
+				var probe = new Plan({crop: crop.id, amount: 1, fertilizer: fertilizer.id});
+				var next_harvest = today;
+				if (crop.regrow && entry.full_grown && entry.day > 0) next_harvest = today + entry.day;
+				date = next_harvest - probe.get_grow_time();
+				if (crop.regrow){
+					if (next_harvest > today) date -= crop.regrow;
+					while (date < 1) date += crop.regrow;
+				} else if (date < 1){
+					date = 1;
+					result.adjusted++;
+				}
+			}
+			
+			var key = [target_year.index, entry.farm, date, crop.id, fertilizer.id].join("|");
+			if (!groups[key]){
+				groups[key] = {year: target_year, farm: entry.farm, date: date, crop: crop.id, fertilizer: fertilizer.id, amount: 0};
+			}
+			groups[key].amount++;
+			result.crops++;
+		});
+		
+		// Clear the current year's plans first
+		if (clear_first){
+			$.each(year.data, function(type, farm){
+				$.each(farm.plans, function(date){ farm.plans[date] = []; });
+			});
+		}
+		
+		// Add one plan per group
+		$.each(groups, function(key, group){
+			var plan = new Plan({crop: group.crop, amount: group.amount, fertilizer: group.fertilizer}, group.farm != "farm");
+			plan.date = group.date;
+			group.year.data[group.farm].plans[group.date].push(plan);
+			result.plans++;
+		});
+		
+		save_data();
+		update(self.years[0].data.farm, true);
+		update(self.years[0].data.greenhouse, true);
+		update(self.years[0].data.ginger_island, true);
+		
+		result.season = self.seasons[save.season].name;
+		result.day = save.day;
+		result.year = save.year;
+		return result;
+	}
+	
 	// Remove all plans
 	function clear_all(){
 		if (!confirm("Permanently clear all plans?")) return;
@@ -829,6 +1019,8 @@ function planner_controller($scope){
 		self.export_data = export_data;
 		self.import_data = import_data;
 		self.legacy_import_data = legacy_import_data;
+		self.import_save_file = import_save_file;
+		self.save_import = {clear: false, error: "", result: null};
 		
 		function keydown(e){
 			// Sidebar must be open
@@ -962,6 +1154,31 @@ function planner_controller($scope){
 			};
 			
 			reader.readAsText(file);
+		}
+		
+		// Import the crops currently growing in a Stardew Valley save file
+		function import_save_file(){
+			var input = $("<input type='file'>").appendTo("body");
+			input.css("display", "none");
+			input.change(function(evt){
+				var file = evt.target.files[0];
+				input.remove();
+				if (!file) return;
+				
+				var reader = new FileReader;
+				reader.onload = function(e){
+					try {
+						self.save_import.result = planner.import_save_file(e.target.result, self.save_import.clear);
+						self.save_import.error = "";
+					} catch (error){
+						self.save_import.result = null;
+						self.save_import.error = error.message || "Could not read the save file.";
+					}
+					$scope.$apply();
+				};
+				reader.readAsText(file);
+			});
+			input.click();
 		}
 		
 		function legacy_import_data(){
@@ -1145,6 +1362,7 @@ function planner_controller($scope){
 		self.stages = [];
 		self.regrow;
 		self.wild = false;
+		self.index;				// In-game item id of the seed
 		self.type = "";			// fruit / vegetable / flower
 		self.prices = {};		// Sell prices of the crop and its artisan goods
 		self.products = {};		// Names of the artisan goods
@@ -1183,6 +1401,7 @@ function planner_controller($scope){
 			self.stages = data.stages;
 			self.regrow = data.regrow;
 			if (data.wild) self.wild = true;
+			self.index = data.index;
 			if (data.indoors_only) self.indoors_only = true;
 			if (data.harvest.days) self.harvest_days = data.harvest.days;
 			
@@ -1739,6 +1958,7 @@ function planner_controller($scope){
 		self.buy = 0;
 		self.quality = [0, 0, 0]; // for quality-modifying fertilizers
 		self.growth_rate = 0; // for growth-modifying fertilizers
+		self.index;			// In-game item id
 		
 		
 		init();
@@ -1751,6 +1971,7 @@ function planner_controller($scope){
 			self.buy = data.buy;
 			if (data.quality) self.quality = data.quality;
 			if (data.growth_rate) self.growth_rate = data.growth_rate;
+			self.index = data.index;
 		}
 	}
 	
