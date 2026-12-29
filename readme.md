@@ -43,6 +43,9 @@ If you are interested in contributing to the Crop Planner, I have included some 
  * Stardew Valley
  * <a href="https://github.com/Draivin/XNBNode" target="_blank">XNBNode</a>
  * xcompress32.dll (proprietary dll required by XNBNode, place in XNBNode folder)
+* <b>update-collections.py</b> - Builds collections.json and downloads the icons from the Stardew Valley Wiki
+ * Dependencies:
+ * curl
 * <b>watch-less.py</b> - Watches style.less for changes and recompiles CSS using Less CSS
  * Dependencies:
  * less (Less CSS)
@@ -74,6 +77,13 @@ Days of aging from normal quality (from the <a href="https://stardewvalleywiki.c
 | Pale Ale | 9 | 17 | 34 |
 | Beer, Mead | 7 | 14 | 28 |
 | Cheese, Goat Cheese | 3 | 7 | 14 |
+
+---
+
+### Collections
+The Collections tab in the sidebar tracks the fish you have caught and the minerals and artifacts you have donated to the museum. Click an icon to mark it; grey icons are still missing. Below the icons is a list of everything that is still missing and where to find it. The marks are stored in the browser and are part of the export file.
+
+The data (collections.json) and the icons (images/collections/) come from the <a href="https://stardewvalleywiki.com" target="_blank">Stardew Valley Wiki</a> and are generated with <code>python3 utils/update-collections.py</code>. The five Legendary II fish are listed but not counted, since the Master Angler achievement does not need them.
 
 ---
 

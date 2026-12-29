@@ -1,0 +1,1910 @@
+{
+	"source": "https://stardewvalleywiki.com (pages Fish, Minerals, Artifacts)",
+	"license": "CC BY-NC-SA 3.0",
+	"groups": [
+		{
+			"id": "fish",
+			"name": "Fish",
+			"done": "caught",
+			"sections": [
+				{
+					"name": "Fishing pole",
+					"items": [
+						{
+							"id": "pufferfish",
+							"name": "Pufferfish",
+							"image": "pufferfish",
+							"where": [
+								"Ocean",
+								"Ginger Island Oceans"
+							],
+							"time": "12pm - 4pm",
+							"season": "Summer (All Seasons on Ginger Island)",
+							"weather": "Sun"
+						},
+						{
+							"id": "anchovy",
+							"name": "Anchovy",
+							"image": "anchovy",
+							"where": [
+								"Ocean"
+							],
+							"time": "Anytime",
+							"season": "Spring, Fall",
+							"weather": "Any"
+						},
+						{
+							"id": "tuna",
+							"name": "Tuna",
+							"image": "tuna",
+							"where": [
+								"Ocean",
+								"Ginger Island Oceans"
+							],
+							"time": "6am - 7pm",
+							"season": "Summer, Winter (All Seasons on Ginger Island)",
+							"weather": "Any"
+						},
+						{
+							"id": "sardine",
+							"name": "Sardine",
+							"image": "sardine",
+							"where": [
+								"Ocean"
+							],
+							"time": "6am - 7pm",
+							"season": "Spring, Fall, Winter",
+							"weather": "Any"
+						},
+						{
+							"id": "bream",
+							"name": "Bream",
+							"image": "bream",
+							"where": [
+								"Town River",
+								"Forest River"
+							],
+							"time": "6pm - 2am",
+							"season": "All Seasons",
+							"weather": "Any"
+						},
+						{
+							"id": "largemouth_bass",
+							"name": "Largemouth Bass",
+							"image": "largemouth_bass",
+							"where": [
+								"Mountain Lake"
+							],
+							"time": "6am - 7pm",
+							"season": "All Seasons",
+							"weather": "Any"
+						},
+						{
+							"id": "smallmouth_bass",
+							"name": "Smallmouth Bass",
+							"image": "smallmouth_bass",
+							"where": [
+								"Town River",
+								"Forest Pond"
+							],
+							"time": "Anytime",
+							"season": "Spring, Fall",
+							"weather": "Any"
+						},
+						{
+							"id": "rainbow_trout",
+							"name": "Rainbow Trout",
+							"image": "rainbow_trout",
+							"where": [
+								"Town River",
+								"Forest River",
+								"Mountain Lake"
+							],
+							"time": "6am - 7pm",
+							"season": "Summer",
+							"weather": "Sun"
+						},
+						{
+							"id": "salmon",
+							"name": "Salmon",
+							"image": "salmon",
+							"where": [
+								"Town River",
+								"Forest River",
+								"Forest Waterfalls"
+							],
+							"time": "6am - 7pm",
+							"season": "Fall",
+							"weather": "Any"
+						},
+						{
+							"id": "walleye",
+							"name": "Walleye",
+							"image": "walleye",
+							"where": [
+								"Town River",
+								"Forest River",
+								"Forest Pond",
+								"Mountain Lake"
+							],
+							"time": "12pm - 2am",
+							"season": "Fall, Winter with Rain Totem",
+							"weather": "Rain"
+						},
+						{
+							"id": "perch",
+							"name": "Perch",
+							"image": "perch",
+							"where": [
+								"Town River",
+								"Forest River",
+								"Forest Pond",
+								"Mountain Lake"
+							],
+							"time": "Anytime",
+							"season": "Winter",
+							"weather": "Any"
+						},
+						{
+							"id": "carp",
+							"name": "Carp",
+							"image": "carp",
+							"where": [
+								"Mountain Lake",
+								"Secret Woods",
+								"Sewers",
+								"Mutant Bug Lair"
+							],
+							"time": "Anytime",
+							"season": "All Seasons",
+							"weather": "Any"
+						},
+						{
+							"id": "catfish",
+							"name": "Catfish",
+							"image": "catfish",
+							"where": [
+								"Town River",
+								"Forest River",
+								"Secret Woods",
+								"Witch's Swamp"
+							],
+							"time": "6am - 12am",
+							"season": "Spring, Fall (Spring &, Summer in Secret Woods Pond), Winter with Rain Totem",
+							"weather": "Rain"
+						},
+						{
+							"id": "pike",
+							"name": "Pike",
+							"image": "pike",
+							"where": [
+								"Town River",
+								"Forest River",
+								"Forest Pond"
+							],
+							"time": "Anytime",
+							"season": "Summer, Winter",
+							"weather": "Any"
+						},
+						{
+							"id": "sunfish",
+							"name": "Sunfish",
+							"image": "sunfish",
+							"where": [
+								"Town River",
+								"Forest River"
+							],
+							"time": "6am - 7pm",
+							"season": "Spring, Summer",
+							"weather": "Sun, Springwind"
+						},
+						{
+							"id": "red_mullet",
+							"name": "Red Mullet",
+							"image": "red_mullet",
+							"where": [
+								"Ocean"
+							],
+							"time": "6am - 7pm",
+							"season": "Summer, Winter",
+							"weather": "Any"
+						},
+						{
+							"id": "herring",
+							"name": "Herring",
+							"image": "herring",
+							"where": [
+								"Ocean"
+							],
+							"time": "Anytime",
+							"season": "Spring, Winter",
+							"weather": "Any"
+						},
+						{
+							"id": "eel",
+							"name": "Eel",
+							"image": "eel",
+							"where": [
+								"Ocean"
+							],
+							"time": "4pm - 2am",
+							"season": "Spring, Fall",
+							"weather": "Rain"
+						},
+						{
+							"id": "octopus",
+							"name": "Octopus",
+							"image": "octopus",
+							"where": [
+								"Ocean",
+								"Ginger Island Oceans"
+							],
+							"time": "6am - 1pm",
+							"season": "Summer (All Seasons on Ginger Island)",
+							"weather": "Any"
+						},
+						{
+							"id": "red_snapper",
+							"name": "Red Snapper",
+							"image": "red_snapper",
+							"where": [
+								"Ocean"
+							],
+							"time": "6am - 7pm",
+							"season": "Summer, Fall, Winter with Rain Totem",
+							"weather": "Rain"
+						},
+						{
+							"id": "squid",
+							"name": "Squid",
+							"image": "squid",
+							"where": [
+								"Ocean"
+							],
+							"time": "6pm - 2am",
+							"season": "Winter",
+							"weather": "Any"
+						},
+						{
+							"id": "sea_cucumber",
+							"name": "Sea Cucumber",
+							"image": "sea_cucumber",
+							"where": [
+								"Ocean"
+							],
+							"time": "6am - 7pm",
+							"season": "Fall, Winter",
+							"weather": "Any"
+						},
+						{
+							"id": "super_cucumber",
+							"name": "Super Cucumber",
+							"image": "super_cucumber",
+							"where": [
+								"Ocean",
+								"Ginger Island Oceans"
+							],
+							"time": "6pm - 2am",
+							"season": "Summer, Fall (All Seasons on Ginger Island)",
+							"weather": "Any"
+						},
+						{
+							"id": "ghostfish",
+							"name": "Ghostfish",
+							"image": "ghostfish",
+							"where": [
+								"Mines (Floors 20 & 60)",
+								"Ghost Drops"
+							],
+							"time": "Anytime",
+							"season": "All Seasons",
+							"weather": "Any"
+						},
+						{
+							"id": "stonefish",
+							"name": "Stonefish",
+							"image": "stonefish",
+							"where": [
+								"Mines (Floor 20)"
+							],
+							"time": "Anytime",
+							"season": "All Seasons",
+							"weather": "Any"
+						},
+						{
+							"id": "ice_pip",
+							"name": "Ice Pip",
+							"image": "ice_pip",
+							"where": [
+								"Mines (Floor 60)"
+							],
+							"time": "Anytime",
+							"season": "All Seasons",
+							"weather": "Any"
+						},
+						{
+							"id": "lava_eel",
+							"name": "Lava Eel",
+							"image": "lava_eel",
+							"where": [
+								"Mines (Floor 100)",
+								"Volcano Caldera"
+							],
+							"time": "Anytime",
+							"season": "All Seasons",
+							"weather": "Any"
+						},
+						{
+							"id": "sandfish",
+							"name": "Sandfish",
+							"image": "sandfish",
+							"where": [
+								"Desert"
+							],
+							"time": "6am - 8pm",
+							"season": "All Seasons",
+							"weather": "Any"
+						},
+						{
+							"id": "scorpion_carp",
+							"name": "Scorpion Carp",
+							"image": "scorpion_carp",
+							"where": [
+								"Desert",
+								"Requires fishing level 4"
+							],
+							"time": "6am - 8pm",
+							"season": "All Seasons",
+							"weather": "Any"
+						},
+						{
+							"id": "flounder",
+							"name": "Flounder",
+							"image": "flounder",
+							"where": [
+								"Ocean",
+								"Ginger Island Oceans"
+							],
+							"time": "6am - 8pm",
+							"season": "Spring, Summer (All Seasons on Ginger Island)",
+							"weather": "Any"
+						},
+						{
+							"id": "midnight_carp",
+							"name": "Midnight Carp",
+							"image": "midnight_carp",
+							"where": [
+								"Forest Pond",
+								"Mountain Lake",
+								"Ginger Island Rivers"
+							],
+							"time": "10pm - 2am",
+							"season": "Fall, Winter (All Seasons on Ginger Island)",
+							"weather": "Any"
+						},
+						{
+							"id": "sturgeon",
+							"name": "Sturgeon",
+							"image": "sturgeon",
+							"where": [
+								"Mountain Lake"
+							],
+							"time": "6am - 7pm",
+							"season": "Summer, Winter",
+							"weather": "Any"
+						},
+						{
+							"id": "tiger_trout",
+							"name": "Tiger Trout",
+							"image": "tiger_trout",
+							"where": [
+								"Town River",
+								"Forest River"
+							],
+							"time": "6am - 7pm",
+							"season": "Fall, Winter",
+							"weather": "Any"
+						},
+						{
+							"id": "bullhead",
+							"name": "Bullhead",
+							"image": "bullhead",
+							"where": [
+								"Mountain Lake"
+							],
+							"time": "Anytime",
+							"season": "All Seasons",
+							"weather": "Any"
+						},
+						{
+							"id": "tilapia",
+							"name": "Tilapia",
+							"image": "tilapia",
+							"where": [
+								"Ocean",
+								"Ginger Island Rivers"
+							],
+							"time": "6am - 2pm",
+							"season": "Summer, Fall (All Seasons on Ginger Island)",
+							"weather": "Any"
+						},
+						{
+							"id": "chub",
+							"name": "Chub",
+							"image": "chub",
+							"where": [
+								"Forest River",
+								"Mountain Lake"
+							],
+							"time": "Anytime",
+							"season": "All Seasons",
+							"weather": "Any"
+						},
+						{
+							"id": "dorado",
+							"name": "Dorado",
+							"image": "dorado",
+							"where": [
+								"Forest River"
+							],
+							"time": "6am - 7pm",
+							"season": "Summer",
+							"weather": "Any"
+						},
+						{
+							"id": "albacore",
+							"name": "Albacore",
+							"image": "albacore",
+							"where": [
+								"Ocean"
+							],
+							"time": "6am - 11am, 6pm - 2am",
+							"season": "Fall, Winter",
+							"weather": "Any"
+						},
+						{
+							"id": "shad",
+							"name": "Shad",
+							"image": "shad",
+							"where": [
+								"Town River",
+								"Forest River"
+							],
+							"time": "9am - 2am",
+							"season": "Spring, Summer, Fall",
+							"weather": "Rain"
+						},
+						{
+							"id": "lingcod",
+							"name": "Lingcod",
+							"image": "lingcod",
+							"where": [
+								"Town River",
+								"Forest River",
+								"Mountain Lake"
+							],
+							"time": "Any time",
+							"season": "Winter",
+							"weather": "Any"
+						},
+						{
+							"id": "halibut",
+							"name": "Halibut",
+							"image": "halibut",
+							"where": [
+								"Ocean"
+							],
+							"time": "6am - 11am, 7pm - 2am",
+							"season": "Spring, Summer, Winter",
+							"weather": "Any"
+						},
+						{
+							"id": "woodskip",
+							"name": "Woodskip",
+							"image": "woodskip",
+							"where": [
+								"Secret Woods",
+								"Forest Farm"
+							],
+							"time": "Anytime",
+							"season": "All Seasons",
+							"weather": "Any"
+						},
+						{
+							"id": "void_salmon",
+							"name": "Void Salmon",
+							"image": "void_salmon",
+							"where": [
+								"Witch's Swamp"
+							],
+							"time": "Anytime",
+							"season": "All Seasons",
+							"weather": "Any"
+						},
+						{
+							"id": "slimejack",
+							"name": "Slimejack",
+							"image": "slimejack",
+							"where": [
+								"Mutant Bug Lair"
+							],
+							"time": "Anytime",
+							"season": "All Seasons",
+							"weather": "Any"
+						},
+						{
+							"id": "stingray",
+							"name": "Stingray",
+							"image": "stingray",
+							"where": [
+								"Pirate Cove (Ginger Island)"
+							],
+							"time": "Anytime",
+							"season": "All Seasons",
+							"weather": "Any"
+						},
+						{
+							"id": "lionfish",
+							"name": "Lionfish",
+							"image": "lionfish",
+							"where": [
+								"Ginger Island Oceans"
+							],
+							"time": "Anytime",
+							"season": "All Seasons",
+							"weather": "Any"
+						},
+						{
+							"id": "blue_discus",
+							"name": "Blue Discus",
+							"image": "blue_discus",
+							"where": [
+								"Ginger Island Rivers"
+							],
+							"time": "Anytime",
+							"season": "All Seasons",
+							"weather": "Any"
+						},
+						{
+							"id": "goby",
+							"name": "Goby",
+							"image": "goby",
+							"where": [
+								"Forest Waterfalls"
+							],
+							"time": "Anytime",
+							"season": "All Seasons",
+							"weather": "Any"
+						}
+					]
+				},
+				{
+					"name": "Night Market",
+					"items": [
+						{
+							"id": "midnight_squid",
+							"name": "Midnight Squid",
+							"image": "midnight_squid",
+							"where": [
+								"Night Market submarine ride (Winter 15-17, 5pm - 2am)",
+								"Southwest corner of The Beach with Magic Bait"
+							]
+						},
+						{
+							"id": "spook_fish",
+							"name": "Spook Fish",
+							"image": "spook_fish",
+							"where": [
+								"Night Market submarine ride (Winter 15-17, 5pm - 2am)",
+								"Southwest corner of The Beach with Magic Bait"
+							]
+						},
+						{
+							"id": "blobfish",
+							"name": "Blobfish",
+							"image": "blobfish",
+							"where": [
+								"Night Market submarine ride (Winter 15-17, 5pm - 2am)",
+								"Southwest corner of The Beach with Magic Bait"
+							]
+						}
+					]
+				},
+				{
+					"name": "Legendary",
+					"items": [
+						{
+							"id": "crimsonfish",
+							"name": "Crimsonfish",
+							"image": "crimsonfish",
+							"where": [
+								"East Pier on The Beach. Requires level 5 fishing."
+							],
+							"time": "Any",
+							"season": "Summer",
+							"weather": "Any"
+						},
+						{
+							"id": "angler",
+							"name": "Angler",
+							"image": "angler",
+							"where": [
+								"Near the waterfall north of JojaMart. Requires level 3 fishing."
+							],
+							"time": "Any",
+							"season": "Fall",
+							"weather": "Any"
+						},
+						{
+							"id": "legend",
+							"name": "Legend",
+							"image": "legend",
+							"where": [
+								"The Mountain Lake near the log. Requires level 10 fishing."
+							],
+							"time": "Any",
+							"season": "Spring",
+							"weather": "Rain"
+						},
+						{
+							"id": "glacierfish",
+							"name": "Glacierfish",
+							"image": "glacierfish",
+							"where": [
+								"South end of Arrowhead Island in Cindersap Forest. Requires level 6 fishing."
+							],
+							"time": "Any",
+							"season": "Winter",
+							"weather": "Any"
+						},
+						{
+							"id": "mutant_carp",
+							"name": "Mutant Carp",
+							"image": "mutant_carp",
+							"where": [
+								"The Sewers"
+							],
+							"time": "Any",
+							"season": "All Seasons",
+							"weather": "Any"
+						}
+					]
+				},
+				{
+					"name": "Legendary II (Extended Family quest)",
+					"items": [
+						{
+							"id": "son_of_crimsonfish",
+							"name": "Son of Crimsonfish",
+							"image": "son_of_crimsonfish",
+							"where": [
+								"East Pier on The Beach. Requires level 5 fishing."
+							],
+							"time": "Any",
+							"season": "All Seasons",
+							"weather": "Any"
+						},
+						{
+							"id": "ms_angler",
+							"name": "Ms. Angler",
+							"image": "ms_angler",
+							"where": [
+								"Near the waterfall north of JojaMart. Requires level 3 fishing."
+							],
+							"time": "Any",
+							"season": "All Seasons",
+							"weather": "Any"
+						},
+						{
+							"id": "legend_ii",
+							"name": "Legend II",
+							"image": "legend_ii",
+							"where": [
+								"The Mountain Lake near the log. Requires level 10 fishing."
+							],
+							"time": "Any",
+							"season": "All Seasons",
+							"weather": "Any"
+						},
+						{
+							"id": "glacierfish_jr",
+							"name": "Glacierfish Jr.",
+							"image": "glacierfish_jr",
+							"where": [
+								"South end of Arrowhead Island in Cindersap Forest. Requires level 6 fishing."
+							],
+							"time": "Any",
+							"season": "All Seasons",
+							"weather": "Any"
+						},
+						{
+							"id": "radioactive_carp",
+							"name": "Radioactive Carp",
+							"image": "radioactive_carp",
+							"where": [
+								"The Sewers"
+							],
+							"time": "Any",
+							"season": "All Seasons",
+							"weather": "Any"
+						}
+					],
+					"optional": true
+				},
+				{
+					"name": "Crab pot",
+					"items": [
+						{
+							"id": "clam",
+							"name": "Clam",
+							"image": "clam",
+							"where": [
+								"Ocean"
+							]
+						},
+						{
+							"id": "lobster",
+							"name": "Lobster",
+							"image": "lobster",
+							"where": [
+								"Ocean"
+							]
+						},
+						{
+							"id": "crayfish",
+							"name": "Crayfish",
+							"image": "crayfish",
+							"where": [
+								"Freshwater"
+							]
+						},
+						{
+							"id": "crab",
+							"name": "Crab",
+							"image": "crab",
+							"where": [
+								"Ocean"
+							]
+						},
+						{
+							"id": "cockle",
+							"name": "Cockle",
+							"image": "cockle",
+							"where": [
+								"Ocean"
+							]
+						},
+						{
+							"id": "mussel",
+							"name": "Mussel",
+							"image": "mussel",
+							"where": [
+								"Ocean"
+							]
+						},
+						{
+							"id": "shrimp",
+							"name": "Shrimp",
+							"image": "shrimp",
+							"where": [
+								"Ocean"
+							]
+						},
+						{
+							"id": "snail",
+							"name": "Snail",
+							"image": "snail",
+							"where": [
+								"Freshwater"
+							]
+						},
+						{
+							"id": "periwinkle",
+							"name": "Periwinkle",
+							"image": "periwinkle",
+							"where": [
+								"Freshwater"
+							]
+						},
+						{
+							"id": "oyster",
+							"name": "Oyster",
+							"image": "oyster",
+							"where": [
+								"Ocean"
+							]
+						}
+					]
+				},
+				{
+					"name": "Other catchables",
+					"items": [
+						{
+							"id": "seaweed",
+							"name": "Seaweed",
+							"image": "seaweed",
+							"where": [
+								"Ocean via Fishing",
+								"Beach via Foraging"
+							]
+						},
+						{
+							"id": "green_algae",
+							"name": "Green Algae",
+							"image": "green_algae",
+							"where": [
+								"Everywhere but the Farm Pond of the Standard Farm and the Ocean"
+							]
+						},
+						{
+							"id": "white_algae",
+							"name": "White Algae",
+							"image": "white_algae",
+							"where": [
+								"Mines",
+								"Sewers",
+								"Mutant Bug Lair",
+								"Witch's Swamp"
+							]
+						},
+						{
+							"id": "sea_jelly",
+							"name": "Sea Jelly",
+							"image": "sea_jelly",
+							"where": [
+								"Saltwater locations"
+							]
+						},
+						{
+							"id": "river_jelly",
+							"name": "River Jelly",
+							"image": "river_jelly",
+							"where": [
+								"Freshwater locations"
+							]
+						},
+						{
+							"id": "cave_jelly",
+							"name": "Cave Jelly",
+							"image": "cave_jelly",
+							"where": [
+								"Levels 20, 60, and 100 of the Mines"
+							]
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "minerals",
+			"name": "Minerals",
+			"done": "donated",
+			"sections": [
+				{
+					"name": "Foraged minerals",
+					"items": [
+						{
+							"id": "quartz",
+							"name": "Quartz",
+							"image": "quartz",
+							"where": [
+								"The Mines (Floors 1-120)",
+								"Garbage Can",
+								"Stone Golem (10%)"
+							]
+						},
+						{
+							"id": "earth_crystal",
+							"name": "Earth Crystal",
+							"image": "earth_crystal",
+							"where": [
+								"The Mines (Floors 1-39)",
+								"Duggy (10%)",
+								"Haunted Skull (1.3%)",
+								"Fishing Treasure Chest",
+								"Copper Pan",
+								"Geode",
+								"Omni Geode",
+								"Garbage Can"
+							]
+						},
+						{
+							"id": "frozen_tear",
+							"name": "Frozen Tear",
+							"image": "frozen_tear",
+							"where": [
+								"The Mines (Floors 40-79)",
+								"Fishing Treasure Chest",
+								"Copper Pan",
+								"Frozen Geode",
+								"Omni Geode",
+								"Dust Sprite (2%)",
+								"Garbage Can"
+							]
+						},
+						{
+							"id": "fire_quartz",
+							"name": "Fire Quartz",
+							"image": "fire_quartz",
+							"where": [
+								"The Mines (Floors 80-120)",
+								"Fishing Treasure Chest",
+								"Copper Pan",
+								"Magma Geode",
+								"Omni Geode",
+								"Garbage Can"
+							]
+						}
+					]
+				},
+				{
+					"name": "Gems",
+					"items": [
+						{
+							"id": "emerald",
+							"name": "Emerald",
+							"image": "emerald",
+							"where": [
+								"Emerald Node",
+								"Gem Node",
+								"Dwarvish Sentry",
+								"Copper Pan",
+								"Garbage Can",
+								"Fishing Treasure Chest",
+								"Tree of the Winter Star"
+							]
+						},
+						{
+							"id": "aquamarine",
+							"name": "Aquamarine",
+							"image": "aquamarine",
+							"where": [
+								"Aquamarine Node",
+								"Gem Node",
+								"Dwarvish Sentry",
+								"Copper Pan",
+								"Garbage Can",
+								"Fishing Treasure Chest"
+							]
+						},
+						{
+							"id": "ruby",
+							"name": "Ruby",
+							"image": "ruby",
+							"where": [
+								"Ruby Node",
+								"Gem Node",
+								"Dwarvish Sentry",
+								"Copper Pan",
+								"Garbage Can",
+								"Fishing Treasure Chest",
+								"Tree of the Winter Star"
+							]
+						},
+						{
+							"id": "amethyst",
+							"name": "Amethyst",
+							"image": "amethyst",
+							"where": [
+								"Amethyst Node",
+								"Gem Node",
+								"Green Slime",
+								"Dwarvish Sentry",
+								"Copper Pan",
+								"Garbage Can",
+								"Fishing Treasure Chest"
+							]
+						},
+						{
+							"id": "topaz",
+							"name": "Topaz",
+							"image": "topaz",
+							"where": [
+								"Topaz Node",
+								"Gem Node",
+								"Dwarvish Sentry",
+								"Copper Pan",
+								"Garbage Can",
+								"Fishing Treasure Chest"
+							]
+						},
+						{
+							"id": "jade",
+							"name": "Jade",
+							"image": "jade",
+							"where": [
+								"Jade Node",
+								"Gem Node",
+								"Frost Jelly",
+								"Dwarvish Sentry",
+								"Garbage Can",
+								"Fishing Treasure Chest",
+								"Tree of the Winter Star"
+							]
+						},
+						{
+							"id": "diamond",
+							"name": "Diamond",
+							"image": "diamond",
+							"where": [
+								"Diamond Node",
+								"Gem Node",
+								"Dwarvish Sentry",
+								"Copper Pan",
+								"Garbage Can",
+								"Fishing Treasure Chest",
+								"Any monster after reaching the bottom of the mines (0.05%)"
+							]
+						},
+						{
+							"id": "prismatic_shard",
+							"name": "Prismatic Shard",
+							"image": "prismatic_shard",
+							"where": [
+								"Iridium Node (4%)",
+								"Mystic Stone (25%)",
+								"Omni Geode (0.4%)",
+								"Shadow Brute (0.05%)",
+								"Shadow Shaman (0.05%)",
+								"Mummy (0.1%)",
+								"Serpent (0.1%)",
+								"Fishing Treasure Chest",
+								"Any monster after reaching the bottom of the mines (0.05%)"
+							]
+						}
+					]
+				},
+				{
+					"name": "Geode minerals",
+					"items": [
+						{
+							"id": "tigerseye",
+							"name": "Tigerseye",
+							"image": "tigerseye",
+							"where": [
+								"Magma Geode",
+								"Omni Geode"
+							]
+						},
+						{
+							"id": "opal",
+							"name": "Opal",
+							"image": "opal",
+							"where": [
+								"Frozen Geode",
+								"Omni Geode"
+							]
+						},
+						{
+							"id": "fire_opal",
+							"name": "Fire Opal",
+							"image": "fire_opal",
+							"where": [
+								"Magma Geode",
+								"Omni Geode"
+							]
+						},
+						{
+							"id": "alamite",
+							"name": "Alamite",
+							"image": "alamite",
+							"where": [
+								"Geode",
+								"Omni Geode"
+							]
+						},
+						{
+							"id": "bixite",
+							"name": "Bixite",
+							"image": "bixite",
+							"where": [
+								"Magma Geode",
+								"Omni Geode",
+								"Black Slime"
+							]
+						},
+						{
+							"id": "baryte",
+							"name": "Baryte",
+							"image": "baryte",
+							"where": [
+								"Magma Geode",
+								"Omni Geode"
+							]
+						},
+						{
+							"id": "aerinite",
+							"name": "Aerinite",
+							"image": "aerinite",
+							"where": [
+								"Frozen Geode",
+								"Omni Geode"
+							]
+						},
+						{
+							"id": "calcite",
+							"name": "Calcite",
+							"image": "calcite",
+							"where": [
+								"Geode",
+								"Omni Geode"
+							]
+						},
+						{
+							"id": "dolomite",
+							"name": "Dolomite",
+							"image": "dolomite",
+							"where": [
+								"Magma Geode",
+								"Omni Geode"
+							]
+						},
+						{
+							"id": "esperite",
+							"name": "Esperite",
+							"image": "esperite",
+							"where": [
+								"Frozen Geode",
+								"Omni Geode"
+							]
+						},
+						{
+							"id": "fluorapatite",
+							"name": "Fluorapatite",
+							"image": "fluorapatite",
+							"where": [
+								"Frozen Geode",
+								"Omni Geode"
+							]
+						},
+						{
+							"id": "geminite",
+							"name": "Geminite",
+							"image": "geminite",
+							"where": [
+								"Frozen Geode",
+								"Omni Geode"
+							]
+						},
+						{
+							"id": "helvite",
+							"name": "Helvite",
+							"image": "helvite",
+							"where": [
+								"Magma Geode",
+								"Omni Geode"
+							]
+						},
+						{
+							"id": "jamborite",
+							"name": "Jamborite",
+							"image": "jamborite",
+							"where": [
+								"Geode",
+								"Omni Geode"
+							]
+						},
+						{
+							"id": "jagoite",
+							"name": "Jagoite",
+							"image": "jagoite",
+							"where": [
+								"Geode",
+								"Omni Geode"
+							]
+						},
+						{
+							"id": "kyanite",
+							"name": "Kyanite",
+							"image": "kyanite",
+							"where": [
+								"Frozen Geode",
+								"Omni Geode"
+							]
+						},
+						{
+							"id": "lunarite",
+							"name": "Lunarite",
+							"image": "lunarite",
+							"where": [
+								"Frozen Geode",
+								"Omni Geode"
+							]
+						},
+						{
+							"id": "malachite",
+							"name": "Malachite",
+							"image": "malachite",
+							"where": [
+								"Geode",
+								"Omni Geode"
+							]
+						},
+						{
+							"id": "neptunite",
+							"name": "Neptunite",
+							"image": "neptunite",
+							"where": [
+								"Magma Geode",
+								"Omni Geode",
+								"Black Slime"
+							]
+						},
+						{
+							"id": "lemon_stone",
+							"name": "Lemon Stone",
+							"image": "lemon_stone",
+							"where": [
+								"Magma Geode",
+								"Omni Geode"
+							]
+						},
+						{
+							"id": "nekoite",
+							"name": "Nekoite",
+							"image": "nekoite",
+							"where": [
+								"Geode",
+								"Omni Geode"
+							]
+						},
+						{
+							"id": "orpiment",
+							"name": "Orpiment",
+							"image": "orpiment",
+							"where": [
+								"Geode",
+								"Omni Geode"
+							]
+						},
+						{
+							"id": "petrified_slime",
+							"name": "Petrified Slime",
+							"image": "petrified_slime",
+							"where": [
+								"Geode",
+								"Omni Geode",
+								"Slime Ball"
+							]
+						},
+						{
+							"id": "thunder_egg",
+							"name": "Thunder Egg",
+							"image": "thunder_egg",
+							"where": [
+								"Geode",
+								"Omni Geode"
+							]
+						},
+						{
+							"id": "pyrite",
+							"name": "Pyrite",
+							"image": "pyrite",
+							"where": [
+								"Frozen Geode",
+								"Omni Geode"
+							]
+						},
+						{
+							"id": "ocean_stone",
+							"name": "Ocean Stone",
+							"image": "ocean_stone",
+							"where": [
+								"Frozen Geode",
+								"Omni Geode"
+							]
+						},
+						{
+							"id": "ghost_crystal",
+							"name": "Ghost Crystal",
+							"image": "ghost_crystal",
+							"where": [
+								"Frozen Geode",
+								"Omni Geode"
+							]
+						},
+						{
+							"id": "jasper",
+							"name": "Jasper",
+							"image": "jasper",
+							"where": [
+								"Magma Geode",
+								"Omni Geode"
+							]
+						},
+						{
+							"id": "celestine",
+							"name": "Celestine",
+							"image": "celestine",
+							"where": [
+								"Geode",
+								"Omni Geode"
+							]
+						},
+						{
+							"id": "marble",
+							"name": "Marble",
+							"image": "marble",
+							"where": [
+								"Frozen Geode",
+								"Omni Geode"
+							]
+						},
+						{
+							"id": "sandstone",
+							"name": "Sandstone",
+							"image": "sandstone",
+							"where": [
+								"Geode",
+								"Omni Geode"
+							]
+						},
+						{
+							"id": "granite",
+							"name": "Granite",
+							"image": "granite",
+							"where": [
+								"Geode",
+								"Omni Geode"
+							]
+						},
+						{
+							"id": "basalt",
+							"name": "Basalt",
+							"image": "basalt",
+							"where": [
+								"Magma Geode",
+								"Omni Geode"
+							]
+						},
+						{
+							"id": "limestone",
+							"name": "Limestone",
+							"image": "limestone",
+							"where": [
+								"Geode",
+								"Omni Geode"
+							]
+						},
+						{
+							"id": "soapstone",
+							"name": "Soapstone",
+							"image": "soapstone",
+							"where": [
+								"Frozen Geode",
+								"Omni Geode"
+							]
+						},
+						{
+							"id": "hematite",
+							"name": "Hematite",
+							"image": "hematite",
+							"where": [
+								"Frozen Geode",
+								"Omni Geode"
+							]
+						},
+						{
+							"id": "mudstone",
+							"name": "Mudstone",
+							"image": "mudstone",
+							"where": [
+								"Geode",
+								"Omni Geode"
+							]
+						},
+						{
+							"id": "obsidian",
+							"name": "Obsidian",
+							"image": "obsidian",
+							"where": [
+								"Magma Geode",
+								"Omni Geode"
+							]
+						},
+						{
+							"id": "slate",
+							"name": "Slate",
+							"image": "slate",
+							"where": [
+								"Geode",
+								"Omni Geode"
+							]
+						},
+						{
+							"id": "fairy_stone",
+							"name": "Fairy Stone",
+							"image": "fairy_stone",
+							"where": [
+								"Frozen Geode",
+								"Omni Geode"
+							]
+						},
+						{
+							"id": "star_shards",
+							"name": "Star Shards",
+							"image": "star_shards",
+							"where": [
+								"Magma Geode",
+								"Omni Geode"
+							]
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "artifacts",
+			"name": "Artifacts",
+			"done": "donated",
+			"sections": [
+				{
+					"name": "Artifacts",
+					"items": [
+						{
+							"id": "dwarf_scroll_i",
+							"name": "Dwarf Scroll I",
+							"image": "dwarf_scroll_i",
+							"where": [
+								"Tilling in Mines/Skull Cavern (any floor) (0.16%)",
+								"Several monsters (0.5% each)"
+							]
+						},
+						{
+							"id": "dwarf_scroll_ii",
+							"name": "Dwarf Scroll II",
+							"image": "dwarf_scroll_ii",
+							"where": [
+								"Tilling in Mines (floor 1-39) (0.1%)",
+								"Ghost drop (0.5%)",
+								"Frost Bat drop (0.5%)",
+								"Dust Sprite drop (0.5%)",
+								"Blue Slime drop (0.5%)"
+							]
+						},
+						{
+							"id": "dwarf_scroll_iii",
+							"name": "Dwarf Scroll III",
+							"image": "dwarf_scroll_iii",
+							"where": [
+								"Several monsters drop (1.5% for Blue Slime, 0.5% for others)"
+							]
+						},
+						{
+							"id": "dwarf_scroll_iv",
+							"name": "Dwarf Scroll IV",
+							"image": "dwarf_scroll_iv",
+							"where": [
+								"Any Monster (other than Serpent, Skeleton, Wilderness Golem, Carbon Ghost, Iridium Bat, Iridium Crab, and Haunted Skull) (0.1%)",
+								"Tilling in Mines (floor 80+) (0.2%)"
+							]
+						},
+						{
+							"id": "chipped_amphora",
+							"name": "Chipped Amphora",
+							"image": "chipped_amphora",
+							"where": [
+								"Town (3%)",
+								"Artifact Trove (3.6%)"
+							]
+						},
+						{
+							"id": "arrowhead",
+							"name": "Arrowhead",
+							"image": "arrowhead",
+							"where": [
+								"Mountain (1.6%)",
+								"Forest (1.6%)",
+								"Bus Stop (1.6%)",
+								"Artifact Trove (3.6%)"
+							]
+						},
+						{
+							"id": "ancient_doll",
+							"name": "Ancient Doll",
+							"image": "ancient_doll",
+							"where": [
+								"Mountain (3%)",
+								"Forest (2.4%)",
+								"Bus Stop (2.4%)",
+								"Town (0.8%)",
+								"Fishing Chest (0.8-0.9%)",
+								"Feast of the Winter Star",
+								"Artifact Trove (3.6%)"
+							]
+						},
+						{
+							"id": "elvish_jewelry",
+							"name": "Elvish Jewelry",
+							"image": "elvish_jewelry",
+							"where": [
+								"Forest (0.8%)",
+								"Fishing Chest (0.8-0.9%)",
+								"Artifact Trove (3.6%)"
+							]
+						},
+						{
+							"id": "chewing_stick",
+							"name": "Chewing Stick",
+							"image": "chewing_stick",
+							"where": [
+								"Mountain (1.5%)",
+								"Forest (1.5%)",
+								"Town (0.8%)",
+								"Fishing Chest (0.8-0.9%)",
+								"Duggy drop (2%)",
+								"Artifact Trove (3.6%)"
+							]
+						},
+						{
+							"id": "ornamental_fan",
+							"name": "Ornamental Fan",
+							"image": "ornamental_fan",
+							"where": [
+								"Beach (1.6%)",
+								"Forest (0.7%)",
+								"Town (0.6%)",
+								"Fishing Chest (0.8-0.9%)",
+								"Artifact Trove (3.6%)"
+							]
+						},
+						{
+							"id": "dinosaur_egg",
+							"name": "Dinosaur Egg",
+							"image": "dinosaur_egg",
+							"where": [
+								"Mountain (0.6%)",
+								"Fishing Chest (0.8-0.9%)",
+								"Foraged on prehistoric floors of the Skull Cavern",
+								"Pepper Rex drop (10%)"
+							]
+						},
+						{
+							"id": "rare_disc",
+							"name": "Rare Disc",
+							"image": "rare_disc",
+							"where": [
+								"Fishing Chest (0.8-0.9%)",
+								"Bats drop (except Iridium Bat) (0.1%)",
+								"Shadow Brute, Shadow Shaman, Spider drop (0.3%)",
+								"Artifact Trove (3.6%)"
+							]
+						},
+						{
+							"id": "ancient_sword",
+							"name": "Ancient Sword",
+							"image": "ancient_sword",
+							"where": [
+								"Forest (0.7%)",
+								"Mountain (0.6%)",
+								"Fishing Chest (0.8-0.9%)",
+								"Artifact Trove (3.6%)"
+							]
+						},
+						{
+							"id": "rusty_spoon",
+							"name": "Rusty Spoon",
+							"image": "rusty_spoon",
+							"where": [
+								"Town (4% + 6-11%)",
+								"Fishing Chest (0.8-0.9%)",
+								"Tilling in Mines/Skull Cavern (any floor) (0.16%)",
+								"Artifact Trove (3.6%)"
+							]
+						},
+						{
+							"id": "rusty_spur",
+							"name": "Rusty Spur",
+							"image": "rusty_spur",
+							"where": [
+								"Farm (10%)",
+								"Fishing Chest (0.8-0.9%)",
+								"Artifact Trove (3.6%)"
+							]
+						},
+						{
+							"id": "rusty_cog",
+							"name": "Rusty Cog",
+							"image": "rusty_cog",
+							"where": [
+								"Mountain (4%)",
+								"Tilling in Mines/Skull Cavern (any floor) (0.16%)",
+								"Fishing Chest (0.8-0.9%)",
+								"Artifact Trove (3.6%)"
+							]
+						},
+						{
+							"id": "chicken_statue",
+							"name": "Chicken Statue",
+							"image": "chicken_statue",
+							"where": [
+								"Farm (9%)",
+								"Fishing Chest (0.8-0.9%)",
+								"Artifact Trove (3.6%)"
+							]
+						},
+						{
+							"id": "ancient_seed",
+							"name": "Ancient Seed",
+							"image": "ancient_seed",
+							"where": [
+								"Forest (0.7%)",
+								"Mountain (0.7%)",
+								"Fishing Chest (0.8-0.9%)",
+								"Monster drop (Bug, Cave Fly, Grub, Mutant Fly, Mutant Grub: 0.5%)",
+								"Artifact Trove (3.6%)"
+							]
+						},
+						{
+							"id": "prehistoric_tool",
+							"name": "Prehistoric Tool",
+							"image": "prehistoric_tool",
+							"where": [
+								"Bus Stop (3%)",
+								"Forest (2.1%)",
+								"Mountain (2%)",
+								"Fishing Chest (0.8-0.9%)",
+								"Artifact Trove (3.6%)"
+							]
+						},
+						{
+							"id": "dried_starfish",
+							"name": "Dried Starfish",
+							"image": "dried_starfish",
+							"where": [
+								"Beach (8%)",
+								"Fishing Chest (0.8-0.9%)",
+								"Artifact Trove (3.6%)"
+							]
+						},
+						{
+							"id": "anchor",
+							"name": "Anchor",
+							"image": "anchor",
+							"where": [
+								"Beach (4%)",
+								"Fishing Chest (0.8-0.9%)",
+								"Artifact Trove (3.6%)"
+							]
+						},
+						{
+							"id": "glass_shards",
+							"name": "Glass Shards",
+							"image": "glass_shards",
+							"where": [
+								"Beach (7%)",
+								"Fishing Chest (0.8-0.9%)",
+								"Artifact Trove (3.6%)"
+							]
+						},
+						{
+							"id": "bone_flute",
+							"name": "Bone Flute",
+							"image": "bone_flute",
+							"where": [
+								"Forest (0.7%)",
+								"Mountain (0.7%)",
+								"Town (0.4%)",
+								"Fishing Chest (0.8-0.9%)",
+								"Artifact Trove (3.6%)"
+							]
+						},
+						{
+							"id": "prehistoric_handaxe",
+							"name": "Prehistoric Handaxe",
+							"image": "prehistoric_handaxe",
+							"where": [
+								"Bus Stop (4%)",
+								"Mountain (3%)",
+								"Forest (3%)",
+								"Artifact Trove (3.6%)"
+							]
+						},
+						{
+							"id": "dwarvish_helm",
+							"name": "Dwarvish Helm",
+							"image": "dwarvish_helm",
+							"where": [
+								"Tilling in Mines (floor 1-39) (0.1%)",
+								"Geode (3%)",
+								"Omni Geode (1%)",
+								"Artifact Trove (3.6%)"
+							]
+						},
+						{
+							"id": "dwarf_gadget",
+							"name": "Dwarf Gadget",
+							"image": "dwarf_gadget",
+							"where": [
+								"Tilling in Mines (floor 40-79) (0.1%)",
+								"Magma Geode (4%)",
+								"Omni Geode (1%)",
+								"Artifact Trove (3.6%)"
+							]
+						},
+						{
+							"id": "ancient_drum",
+							"name": "Ancient Drum",
+							"image": "ancient_drum",
+							"where": [
+								"Bus Stop (0.7%)",
+								"Forest (0.7%)",
+								"Town (0.4%)",
+								"Frozen Geode (3%)",
+								"Omni Geode (1%)",
+								"Artifact Trove (3.6%)"
+							]
+						},
+						{
+							"id": "golden_mask",
+							"name": "Golden Mask",
+							"image": "golden_mask",
+							"where": [
+								"Desert (3%)",
+								"Artifact Trove (3.6%)"
+							]
+						},
+						{
+							"id": "golden_relic",
+							"name": "Golden Relic",
+							"image": "golden_relic",
+							"where": [
+								"Desert (6%)",
+								"Artifact Trove (3.6%)"
+							]
+						},
+						{
+							"id": "strange_doll_green",
+							"name": "Strange Doll (green)",
+							"image": "strange_doll_green",
+							"where": [
+								"Farm (0.08%)",
+								"Bus Stop (0.07%)",
+								"Town (0.07%)",
+								"Forest (0.06%)",
+								"Mountain (0.06%)",
+								"Beach (0.06%)",
+								"Tilling in Mines/Skull Cavern (any floor) (0.03%)",
+								"Fishing Chest (≈0.14%)",
+								"Secret Note #17"
+							]
+						},
+						{
+							"id": "strange_doll_yellow",
+							"name": "Strange Doll (yellow)",
+							"image": "strange_doll_yellow",
+							"where": [
+								"Farm (0.08%)",
+								"Bus Stop (0.07%)",
+								"Town (0.07%)",
+								"Forest (0.06%)",
+								"Mountain (0.06%)",
+								"Beach (0.06%)",
+								"Tilling in Mines/Skull Cavern (any floor) (0.03%)",
+								"Fishing Chest (≈0.14%)",
+								"Secret Note #18"
+							]
+						},
+						{
+							"id": "prehistoric_scapula",
+							"name": "Prehistoric Scapula",
+							"image": "prehistoric_scapula",
+							"where": [
+								"Forest (3-6%)",
+								"Town (0.7%)",
+								"Skeleton drop (0.5%)",
+								"Bone Nodes (0.8%)"
+							]
+						},
+						{
+							"id": "prehistoric_tibia",
+							"name": "Prehistoric Tibia",
+							"image": "prehistoric_tibia",
+							"where": [
+								"Railroad (4-8%)",
+								"Forest (0.6%)",
+								"Pepper Rex drop (30%)",
+								"Bone Nodes (0.8%)"
+							]
+						},
+						{
+							"id": "prehistoric_skull",
+							"name": "Prehistoric Skull",
+							"image": "prehistoric_skull",
+							"where": [
+								"Mountain (0.6% + 3-6%)",
+								"Haunted Skull drop (1.3%)",
+								"Bone Nodes (0.8%)"
+							]
+						},
+						{
+							"id": "skeletal_hand",
+							"name": "Skeletal Hand",
+							"image": "skeletal_hand",
+							"where": [
+								"Backwoods (4-8%)",
+								"Beach (0.6%)",
+								"Haunted Skull drop (1.3%)",
+								"Bone Nodes (0.8%)"
+							]
+						},
+						{
+							"id": "prehistoric_rib",
+							"name": "Prehistoric Rib",
+							"image": "prehistoric_rib",
+							"where": [
+								"Town (2.2-4%)",
+								"Farm (0.8%)",
+								"Pepper Rex drop (30%)",
+								"Bone Nodes (0.8%)"
+							]
+						},
+						{
+							"id": "prehistoric_vertebra",
+							"name": "Prehistoric Vertebra",
+							"image": "prehistoric_vertebra",
+							"where": [
+								"Bus Stop (0.7% + 3-5%)",
+								"Pepper Rex drop (30%)",
+								"Bone Nodes (0.8%)"
+							]
+						},
+						{
+							"id": "skeletal_tail",
+							"name": "Skeletal Tail",
+							"image": "skeletal_tail",
+							"where": [
+								"Tilling in Mines/Skull Cavern (any floor)",
+								"Fishing Chest (3.1-3.4%)",
+								"Bone Nodes (0.8%)"
+							]
+						},
+						{
+							"id": "nautilus_fossil",
+							"name": "Nautilus Fossil",
+							"image": "nautilus_fossil",
+							"where": [
+								"Beach (1.8%)",
+								"Fishing Chest (3.1-3.4%)",
+								"Bone Nodes (0.8%)"
+							]
+						},
+						{
+							"id": "amphibian_fossil",
+							"name": "Amphibian Fossil",
+							"image": "amphibian_fossil",
+							"where": [
+								"Forest (0.6%)",
+								"Mountain (0.6%)",
+								"Fishing Chest (3.1-3.4%)",
+								"Bone Nodes (0.8%)"
+							]
+						},
+						{
+							"id": "palm_fossil",
+							"name": "Palm Fossil",
+							"image": "palm_fossil",
+							"where": [
+								"Desert (7%)",
+								"Forest (0.6% + 3-5%)",
+								"Beach (0.6%)",
+								"Bone Nodes (0.8%)"
+							]
+						},
+						{
+							"id": "trilobite",
+							"name": "Trilobite",
+							"image": "trilobite",
+							"where": [
+								"Beach (1.7% + 2.3-5%)",
+								"Forest (1.9%)",
+								"Mountain (1.8%)",
+								"Bone Nodes (0.8%)"
+							]
+						}
+					]
+				}
+			]
+		}
+	]
+}
