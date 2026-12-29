@@ -1267,5 +1267,16 @@
 				"name": "Clint"
 			}
 		]
+	},
+	"cellar": {
+		"casks": 33,
+		"products": [
+			{"id": "wine", "name": "Wine", "days": [14, 28, 56]},
+			{"id": "pale_ale", "name": "Pale Ale", "days": [9, 17, 34]},
+			{"id": "beer", "name": "Beer", "days": [7, 14, 28]},
+			{"id": "mead", "name": "Mead", "days": [7, 14, 28]},
+			{"id": "cheese", "name": "Cheese", "days": [3, 7, 14]},
+			{"id": "goat_cheese", "name": "Goat Cheese", "days": [3, 7, 14]}
+		]
 	}
 }

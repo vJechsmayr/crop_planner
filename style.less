@@ -627,6 +627,117 @@ header{
 	}
 }
 
+// Cellar sidebar
+#sb_cellar{
+	h4{
+		margin-top: 20px;
+	}
+	
+	.casks{
+		label{
+			font-weight: normal;
+			margin: 0;
+			
+			input{
+				display: inline-block;
+				width: 80px;
+				margin-left: 6px;
+			}
+		}
+		
+		.usage{
+			display: inline-block;
+			margin-left: 12px;
+			
+			&.over{
+				color: #a94442;
+			}
+		}
+	}
+	
+	.alert{
+		margin: 10px 0 0;
+	}
+	
+	.new_batch{
+		.row{
+			margin-bottom: 8px;
+			
+			> div{
+				padding-left: 5px;
+				padding-right: 5px;
+			}
+		}
+		
+		.row{
+			margin-left: -5px;
+			margin-right: -5px;
+		}
+		
+		.form-control{
+			padding-left: 6px;
+			padding-right: 6px;
+		}
+	}
+	
+	.batch{
+		position: relative;
+		padding: 8px 0 0 34px;
+		border-top: 1px solid #ddd;
+		
+		> img{
+			position: absolute;
+			top: 10px; left: 0;
+			width: 24px;
+			height: auto;
+			image-rendering: pixelated;
+		}
+		
+		.remove{
+			float: right;
+		}
+		
+		.b_name{
+			font-weight: bold;
+		}
+		
+		.b_start{
+			color: #777;
+			font-size: 13px;
+		}
+		
+		.table{
+			margin: 4px 0 8px;
+			font-size: 13px;
+			
+			th, td{
+				border-top: 0;
+				padding: 1px 5px 1px 0;
+			}
+			
+			th{
+				width: 70px;
+				font-weight: normal;
+			}
+			
+			.days{
+				color: #777;
+				text-align: right;
+			}
+			
+			.ready{
+				th, td{
+					font-weight: bold;
+				}
+				
+				.days{
+					font-weight: normal;
+				}
+			}
+		}
+	}
+}
+
 // Settings sidebar
 #sb_settings{
 	.save_import{
@@ -1081,7 +1192,24 @@ header{
 				background-color: #d0ae96;
 			}
 
-			.planting, .harvesting{
+			.cellar{
+				background-color: #c9c2d6;
+				
+				.cask{
+					float: left;
+					height: 24px;
+					width: auto;
+					margin-right: 8px;
+					image-rendering: pixelated;
+					
+					.responsive-sm({
+						height: 14px;
+						margin-right: 4px;
+					});
+				}
+			}
+
+			.planting, .harvesting, .cellar{
 				padding-bottom: 11px;
 				.clearfix;
 				

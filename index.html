@@ -9,15 +9,15 @@
 	
 	<link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.6/css/bootstrap.min.css" integrity="sha384-1q8mTJOASx8j1Au+a5WDVnPi2lkFfwwEAa8hDDdjZlpLegxhjVME1fgjWPGmkzs7" crossorigin="anonymous">
 	<link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/font-awesome/4.5.0/css/font-awesome.min.css">
-	<link rel="stylesheet" href="style.css?v=3.4">
+	<link rel="stylesheet" href="style.css?v=3.5">
 	
 	<script src="https://ajax.googleapis.com/ajax/libs/jquery/2.2.0/jquery.min.js"></script>
 	<script src="https://ajax.googleapis.com/ajax/libs/jqueryui/1.12.1/jquery-ui.min.js"></script>
 	<script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.6/js/bootstrap.min.js" integrity="sha384-0mSbJDEHialfmuBBQP6A4Qrprq5OVfW37PRR3j5ELqxss1yVqOtnepnHVP9aJ7xS" crossorigin="anonymous"></script>
 	<script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.5.5/angular.min.js"></script>
 	
-	<script src="scripts/checklist-model.js?v=3.4"></script>	
-	<script src="scripts/planner.js?v=3.4"></script>
+	<script src="scripts/checklist-model.js?v=3.5"></script>	
+	<script src="scripts/planner.js?v=3.5"></script>
 </head>
 <body ng-app="planner_app" ng-controller="planner_controller as self" ng-class="{'sidebar_open': self.sidebar.mode != ''}">
 	
@@ -127,7 +127,7 @@
 					<div class="day_name">Su</div>
 				</div>
 				<div class="day_container">
-					<div class="day" ng-repeat="date in self.days | limitTo:self.SEASON_DAYS:self.cseason.start-1" ng-click="self.open_plans(date)" ng-class="{'filled': self.cfarm().plans[date].length || self.cfarm().harvests[date].length}">
+					<div class="day" ng-repeat="date in self.days | limitTo:self.SEASON_DAYS:self.cseason.start-1" ng-click="self.open_plans(date)" ng-class="{'filled': self.cfarm().plans[date].length || self.cfarm().harvests[date].length || self.cellar.ready_on(date).length}">
 						
 						<div class="date_top">
 							<div class="date">
@@ -158,6 +158,17 @@
 								</div>
 							</div>
 							<div class="more" ng-show="self.cfarm().harvests[date].length > 4">{{self.cfarm().harvests[date].length-4}} more...</div>
+						</div>
+						
+						<div ng-show="self.cellar.ready_on(date).length">
+							<div class="cellar" title="Casks ready (iridium quality)">
+								<img class="cask" src="images/cellar/cask.png">
+								<div class="plan" ng-repeat="batch in self.cellar.ready_on(date) | limitTo:3">
+									<img ng-src="{{batch.product.image}}">
+									<div class="amount">x{{batch.amount}}</div>
+								</div>
+							</div>
+							<div class="more" ng-show="self.cellar.ready_on(date).length > 3">{{self.cellar.ready_on(date).length-3}} more...</div>
 						</div>
 						
 						<div ng-show="self.cfarm().totals.day[date].profit.min || self.cfarm().totals.day[date].profit.max">
@@ -194,6 +205,9 @@
 			</li>
 			<li ng-click="self.sidebar.open('villagers')" ng-class="{'active': self.sidebar.mode == 'villagers'}" title="Villagers">
 				<i class="fa fa-heart"></i>
+			</li>
+			<li ng-click="self.sidebar.open('cellar')" ng-class="{'active': self.sidebar.mode == 'cellar'}" title="Cellar">
+				<i class="fa fa-glass"></i>
 			</li>
 			<li ng-click="self.sidebar.open('settings')"  ng-class="{'active': self.sidebar.mode == 'settings'}" title="Settings">
 				<i class="fa fa-gear"></i>
@@ -439,6 +453,83 @@
 				</div>
 			</div>
 			<!-- [/SB_VILLAGERS] -->
+			
+			
+			<!-- [SB_CELLAR] -->
+			<div id="sb_cellar" class="panel panel-default sb_section" ng-class="{'active': self.sidebar.mode == 'cellar'}">
+				<div class="panel-heading">
+					<div class="back" ng-click="self.sidebar.back()"><i class="fa fa-chevron-left" ></i></div>
+					<h3 class="panel-title">Cellar</h3>
+				</div>
+				<div class="panel-body">
+					<div class="casks">
+						<label>
+							Casks owned
+							<input type="number" min="1" class="form-control" ng-model="self.cellar.casks" ng-change="self.cellar.save()">
+						</label>
+						<div class="usage" ng-class="{'over': self.cellar.casks && self.cellar.peak > self.cellar.casks}">
+							Most in use at once: <b>{{self.cellar.peak}}</b><span ng-show="self.cellar.casks"> of {{self.cellar.casks}}</span>
+						</div>
+					</div>
+					<div class="alert alert-warning" ng-show="self.cellar.casks && self.cellar.peak > self.cellar.casks">
+						These batches need {{self.cellar.peak - self.cellar.casks}} more cask(s) than you own.
+					</div>
+					
+					<h4>Fill casks</h4>
+					<div class="new_batch">
+						<div class="row">
+							<div class="col-xs-5">
+								<b>Product</b>
+								<select class="form-control" ng-model="self.cellar.newbatch.product" ng-options="product.id as product.name for product in self.cellar.products"></select>
+							</div>
+							<div class="col-xs-3">
+								<b>Casks</b>
+								<input class="form-control" type="text" ng-model="self.cellar.newbatch.amount">
+							</div>
+							<div class="col-xs-4">
+								<b>Quality</b>
+								<select class="form-control" ng-model="self.cellar.newbatch.quality" ng-options="quality.id as quality.name for quality in self.cellar.qualities"></select>
+							</div>
+						</div>
+						<div class="row">
+							<div class="col-xs-3">
+								<b>Year</b>
+								<input class="form-control" type="number" min="1" ng-model="self.cellar.newbatch.year">
+							</div>
+							<div class="col-xs-4">
+								<b>Season</b>
+								<select class="form-control" ng-model="self.cellar.newbatch.season" ng-options="season.index as season.name for season in self.seasons"></select>
+							</div>
+							<div class="col-xs-2 day">
+								<b>Day</b>
+								<input class="form-control" type="number" min="1" max="28" ng-model="self.cellar.newbatch.day">
+							</div>
+							<div class="col-xs-3">
+								<b>&nbsp;</b>
+								<div class="btn btn-default btn-block" ng-click="self.cellar.add()"><i class="fa fa-plus"></i> Add</div>
+							</div>
+						</div>
+						<div class="alert alert-danger" ng-show="self.cellar.error">{{self.cellar.error}}</div>
+					</div>
+					
+					<h4>Aging</h4>
+					<div class="text-muted" ng-show="!self.cellar.batches.length">No casks filled yet.</div>
+					<div class="batch" ng-repeat="batch in self.cellar.batches">
+						<div class="btn btn-default btn-sm remove" ng-click="self.cellar.remove(batch)" title="Remove batch"><i class="fa fa-trash"></i></div>
+						<img ng-src="{{batch.product.image}}">
+						<div class="b_name">{{batch.amount}} &times; {{batch.product.name}}</div>
+						<div class="b_start">Filled {{self.cellar.format(batch.date)}}<span ng-show="batch.quality"> at {{batch.quality_name}} quality</span></div>
+						<table class="table table-condensed">
+							<tr ng-repeat="milestone in batch.milestones" ng-class="{'ready': $last}">
+								<th>{{milestone.name}}</th>
+								<td>{{self.cellar.format(milestone.date)}}</td>
+								<td class="days">{{milestone.date - batch.date}} days</td>
+							</tr>
+						</table>
+					</div>
+				</div>
+			</div>
+			<!-- [/SB_CELLAR] -->
 			
 			
 			<!-- [SB_SETTINGS] -->
@@ -691,6 +782,36 @@
 						</div>
 					</div>
 					<div ng-show="!self.cfarm().harvests[self.cdate].length" class="text-muted"><i class="fa fa-pagelines"></i> No harvests.</div>
+					
+					<div ng-show="self.cellar.ready_on(self.cdate).length" class="cellar_ready">
+						<hr ng-show="!self.cfarm().harvests[self.cdate].length">
+						<div class="panel panel-default">
+							<div class="panel-heading">
+								<h3 class="panel-title"><i class="fa fa-glass"></i> Cellar &ndash; casks ready</h3>
+							</div>
+							<div class="panel-body">
+								<table class="crops table table-condensed">
+									<thead>
+										<tr>
+											<th colspan="2">Product</th>
+											<th>Casks</th>
+											<th>Filled</th>
+											<th>Quality</th>
+										</tr>
+									</thead>
+									<tbody>
+										<tr class="crop" ng-repeat="batch in self.cellar.ready_on(self.cdate)">
+											<td width="1"><img ng-src="{{batch.product.image}}"></td>
+											<td>{{batch.product.name}}</td>
+											<td>x{{batch.amount}}</td>
+											<td>{{self.cellar.format(batch.date)}}</td>
+											<td>Iridium</td>
+										</tr>
+									</tbody>
+								</table>
+							</div>
+						</div>
+					</div>
 				</div>
 				<div class="modal-footer">
 					<div class="btn btn-default" data-dismiss="modal"><i class="fa fa-check"></i> Done</div>
