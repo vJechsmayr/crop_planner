@@ -1,7 +1,7 @@
 // CONSTANTS
 var SEASON_DAYS = 28;
 var YEAR_DAYS = SEASON_DAYS * 4;
-var VERSION = "3.5";	// Also update the ?v= parameters in index.html (cache busting)
+var VERSION = "3.6";	// Also update the ?v= parameters in index.html (cache busting)
 var DATA_VERSION = "3";
 
 
@@ -210,6 +210,25 @@ function planner_controller($scope){
 		open_groups: {},	// Expanded schedule groups (villager id + group index)
 	};
 	self.load_villagers = load_villagers;
+	
+	// Collections sidebar: fish caught, minerals and artifacts donated
+	// (collections.json, loaded on first open; the ticks are kept in browser storage)
+	self.collections = {
+		loading: false,
+		loaded: false,
+		error: "",
+		groups: [],			// Fish, Minerals, Artifacts
+		current: null,		// Group shown in the sidebar
+		search: "",			// Filter for the list of missing items
+		collected: {},		// {group id: {item id: true}}
+	};
+	self.load_collections = load_collections;
+	self.collection_toggle = collection_toggle;		// Tick/untick an item
+	self.collection_has = collection_has;			// Is an item ticked
+	self.collection_missing = collection_missing;	// Filter: unticked items matching the search
+	self.collection_missing_count = collection_missing_count;
+	self.get_collections_data = get_collections_data;
+	self.set_collections_data = set_collections_data;
 	self.update_gift_bag = update_gift_bag;
 	self.villager_filter = villager_filter;
 	self.villager_match = villager_match;
@@ -302,6 +321,11 @@ function planner_controller($scope){
 				
 				// Load cellar products and saved cask batches
 				self.cellar = new Cellar;
+				
+				// Load the ticked fish, minerals and artifacts
+				var collected;
+				try { collected = LOAD_JSON("collections"); } catch (e){ collected = null; }
+				set_collections_data(collected);
 				
 				// Load saved plans from browser storage
 				var plan_count = load_data();
@@ -1051,6 +1075,119 @@ function planner_controller($scope){
 		});
 	}
 	
+	// Load the fish, minerals and artifacts that can be collected
+	function load_collections(){
+		var data = self.collections;
+		if (data.loaded || data.loading) return;
+		data.loading = true;
+		data.error = "";
+		
+		$.ajax({
+			url: "collections.json?v=" + VERSION,
+			dataType: "json",
+			success: function(result){
+				data.groups = result.groups;
+				$.each(data.groups, function(i, group){
+					$.each(group.sections, function(ii, section){
+						$.each(section.items, function(iii, item){
+							item.image = "images/collections/" + item.image + ".png";
+							item.optional = !!section.optional;
+							
+							// Lower case text the search looks through
+							item.text = [item.name, section.name, (item.where || []).join(" "), item.time, item.season, item.weather].join(" ").toLowerCase();
+						});
+					});
+				});
+				data.current = data.groups[0];
+				data.loaded = true;
+				data.loading = false;
+				update_collection_counts();
+				$scope.$apply();
+			},
+			error: function(){
+				data.loading = false;
+				data.error = "Could not load collections.json";
+				$scope.$apply();
+			}
+		});
+	}
+	
+	// Count the ticked items of every group; items of optional sections
+	// (not needed for the achievement) are counted separately
+	function update_collection_counts(){
+		$.each(self.collections.groups, function(i, group){
+			var collected = self.collections.collected[group.id] || {};
+			group.total = 0;
+			group.done_count = 0;
+			$.each(group.sections, function(ii, section){
+				section.done_count = 0;
+				$.each(section.items, function(iii, item){
+					if (collected[item.id]) section.done_count++;
+				});
+				if (section.optional) return;
+				group.total += section.items.length;
+				group.done_count += section.done_count;
+			});
+		});
+	}
+	
+	// Is an item ticked (caught / donated)
+	function collection_has(group, item){
+		var collected = self.collections.collected[group.id];
+		return !!(collected && collected[item.id]);
+	}
+	
+	// Tick or untick an item and save
+	function collection_toggle(group, item){
+		var collected = self.collections.collected;
+		if (!collected[group.id]) collected[group.id] = {};
+		if (collected[group.id][item.id]) delete collected[group.id][item.id];
+		else collected[group.id][item.id] = true;
+		
+		update_collection_counts();
+		SAVE_JSON("collections", get_collections_data());
+	}
+	
+	// Filter for the list of missing items of the current group
+	function collection_missing(item){
+		var group = self.collections.current;
+		if (!group || collection_has(group, item)) return false;
+		var search = (self.collections.search || "").toLowerCase().trim();
+		return !search || item.text.indexOf(search) != -1;
+	}
+	
+	// Number of items of a section that are still missing
+	function collection_missing_count(section){
+		return section.items.length - (section.done_count || 0);
+	}
+	
+	// Ticked items for saving/exporting: {group id: [item id, ...]}
+	function get_collections_data(){
+		var data = {};
+		$.each(self.collections.collected, function(group_id, items){
+			var ids = [];
+			$.each(items, function(item_id, ticked){ if (ticked) ids.push(item_id); });
+			if (ids.length) data[group_id] = ids.sort();
+		});
+		return data;
+	}
+	
+	// Replace the ticked items with saved/imported data; anything unreadable is skipped
+	function set_collections_data(data){
+		var collected = {};
+		if (data && typeof data == "object"){
+			$.each(data, function(group_id, ids){
+				if (!$.isArray(ids)) return;
+				collected[group_id] = {};
+				$.each(ids, function(i, id){
+					if (typeof id == "string") collected[group_id][id] = true;
+				});
+			});
+		}
+		self.collections.collected = collected;
+		update_collection_counts();
+	}
+	
 	// Smallest set of gifts so that every villager gets one they love (or like)
 	// Greedy set cover: always take the gift that pleases the most remaining villagers
 	function update_gift_bag(){
@@ -1206,6 +1343,7 @@ function planner_controller($scope){
 					planner.cinfo_settings.seasons = [planner.cseason.id];
 				if (view == "villagers") planner.load_villagers();
 				if (view == "cellar") planner.cellar.reset_form();
+				if (view == "collections") planner.load_collections();
 			}
 			
 			// Set mode
@@ -1235,6 +1373,7 @@ function planner_controller($scope){
 			var out_data = {};
 			out_data.plans = LOAD_JSON("plans") || [];
 			out_data.cellar = planner.cellar.get_data();
+			out_data.collections = planner.get_collections_data();
 			//out_data.player = LOAD_JSON("player");
 			out_data.version = DATA_VERSION;
 			
@@ -1273,7 +1412,7 @@ function planner_controller($scope){
 				}
 				
 				//if (!data.plans || !data.player){
-				if (!data.plans && !data.cellar){
+				if (!data.plans && !data.cellar && !data.collections){
 					alert("Invalid data to import.")
 					return;
 				}
@@ -1290,6 +1429,10 @@ function planner_controller($scope){
 				if (data.cellar){
 					planner.cellar.set_data(data.cellar);
 					planner.cellar.save();
+				}
+				if (data.collections){
+					planner.set_collections_data(data.collections);
+					SAVE_JSON("collections", planner.get_collections_data());
 				}
 				
 				var plan_count = load_data();
