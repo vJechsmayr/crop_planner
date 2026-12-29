@@ -1,7 +1,7 @@
 // CONSTANTS
 var SEASON_DAYS = 28;
 var YEAR_DAYS = SEASON_DAYS * 4;
-var VERSION = "3.4";	// Also update the ?v= parameters in index.html (cache busting)
+var VERSION = "3.5";	// Also update the ?v= parameters in index.html (cache busting)
 var DATA_VERSION = "3";
 
 
@@ -122,6 +122,7 @@ function planner_controller($scope){
 	self.loaded = false;
 	self.sidebar;
 	self.player;
+	self.cellar;						// Casks aging in the cellar
 	self.planner_modal;
 	
 	// Static planner data
@@ -299,6 +300,9 @@ function planner_controller($scope){
 				// Create newplan template
 				self.newplan = new Plan;
 				
+				// Load cellar products and saved cask batches
+				self.cellar = new Cellar;
+				
 				// Load saved plans from browser storage
 				var plan_count = load_data();
 				
@@ -393,6 +397,7 @@ function planner_controller($scope){
 			plan_count += new_year.set_data(year_data);
 			self.years.push(new_year);
 		});
+		if (!self.years.length) self.years.push(new Year(0));
 		self.cyear = self.years[0];
 		
 		return plan_count;
@@ -1200,6 +1205,7 @@ function planner_controller($scope){
 				if (planner.cseason.id != "winter")
 					planner.cinfo_settings.seasons = [planner.cseason.id];
 				if (view == "villagers") planner.load_villagers();
+				if (view == "cellar") planner.cellar.reset_form();
 			}
 			
 			// Set mode
@@ -1227,7 +1233,8 @@ function planner_controller($scope){
 			
 			// Export data
 			var out_data = {};
-			out_data.plans = LOAD_JSON("plans");
+			out_data.plans = LOAD_JSON("plans") || [];
+			out_data.cellar = planner.cellar.get_data();
 			//out_data.player = LOAD_JSON("player");
 			out_data.version = DATA_VERSION;
 			
@@ -1266,7 +1273,7 @@ function planner_controller($scope){
 				}
 				
 				//if (!data.plans || !data.player){
-				if (!data.plans){
+				if (!data.plans && !data.cellar){
 					alert("Invalid data to import.")
 					return;
 				}
@@ -1276,8 +1283,14 @@ function planner_controller($scope){
 					return;
 				}
 				
-				SAVE_JSON("plans", data.plans);
+				if (data.plans) SAVE_JSON("plans", data.plans);
 				//SAVE_JSON("player", data.player);
+				
+				// Exports made before the cellar existed have no cellar data
+				if (data.cellar){
+					planner.cellar.set_data(data.cellar);
+					planner.cellar.save();
+				}
 				
 				var plan_count = load_data();
 				//planner.player.load();
@@ -1361,6 +1374,213 @@ function planner_controller($scope){
 			update(planner.years[0].data.ginger_island, true); // Update ginger island
 			alert("Successfully imported " + plan_count + " legacy plans into " + planner.years.length + " year(s).");
 			console.log("Imported " + plan_count + " legacy plans into " + planner.years.length + " year(s).");
+		}
+	}
+	
+	
+	/****************
+		Cellar class - batches of artisan goods aging in casks [single instance]
+	****************/
+	function Cellar(){
+		var self = this;
+		self.products = [];			// Goods a cask accepts (config.cellar.products)
+		self.casks = 33;			// Casks owned
+		self.batches = [];			// Batches sorted by the day they are ready
+		self.peak = 0;				// Most casks in use at the same time
+		self.error = "";
+		self.newbatch = {};
+		self.qualities = [
+			{id: 0, name: "Normal"},
+			{id: 1, name: "Silver"},
+			{id: 2, name: "Gold"}
+		];
+		
+		self.add = add;
+		self.remove = remove;
+		self.ready_on = ready_on;
+		self.reset_form = reset_form;
+		self.format = format;
+		self.save = save;
+		self.load = load;
+		self.get_data = get_data;
+		self.set_data = set_data;
+		
+		var product_map = {};
+		var ready = {};				// {absolute day: [batch, ...]}
+		var default_casks = 33;
+		var quality_names = ["Normal", "Silver", "Gold", "Iridium"];
+		
+		
+		init();
+		
+		
+		function init(){
+			var config = planner.config.cellar || {};
+			if (config.casks > 0) default_casks = config.casks;
+			self.casks = default_casks;
+			
+			$.each(config.products || [], function(i, product){
+				product = {
+					id: product.id,
+					name: product.name,
+					days: product.days,		// Days from normal quality to silver/gold/iridium
+					image: "images/cellar/" + product.id + ".png"
+				};
+				self.products.push(product);
+				product_map[product.id] = product;
+			});
+			
+			load();
+			reset_form();
+		}
+		
+		// Batch object from saved/entered data; returns nothing if the data is invalid
+		function create_batch(data){
+			if (!data) return;
+			var product = product_map[data.product];
+			var amount = parseInt(data.amount);
+			var quality = parseInt(data.quality) || 0;
+			var date = parseInt(data.date);
+			if (!product || !(amount > 0) || !(date > 0) || quality < 0 || quality > 2) return;
+			
+			// Aging continues from the starting quality
+			var done = quality ? product.days[quality - 1] : 0;
+			var milestones = [];
+			for (var q = quality + 1; q <= 3; q++){
+				milestones.push({quality: q, name: quality_names[q], date: date + product.days[q - 1] - done});
+			}
+			
+			return {
+				product: product,
+				amount: amount,
+				quality: quality,
+				quality_name: quality_names[quality],
+				date: date,							// Absolute day the casks were filled
+				milestones: milestones,
+				ready: milestones[milestones.length - 1].date	// Absolute day of iridium quality
+			};
+		}
+		
+		// Rebuild everything that is derived from the list of batches
+		function refresh(){
+			self.batches.sort(function(a, b){ return (a.ready - b.ready) || (a.date - b.date); });
+			
+			ready = {};
+			var changes = [];
+			$.each(self.batches, function(i, batch){
+				if (!ready[batch.ready]) ready[batch.ready] = [];
+				ready[batch.ready].push(batch);
+				changes.push({date: batch.date, amount: batch.amount});
+				changes.push({date: batch.ready, amount: -batch.amount});
+			});
+			
+			// Casks emptied on a day can be refilled on the same day
+			changes.sort(function(a, b){ return (a.date - b.date) || (a.amount - b.amount); });
+			var used = 0;
+			self.peak = 0;
+			$.each(changes, function(i, change){
+				used += change.amount;
+				if (used > self.peak) self.peak = used;
+			});
+		}
+		
+		// Add the batch entered in the sidebar form
+		function add(){
+			var form = self.newbatch;
+			var amount = String(form.amount === undefined || form.amount === null ? "" : form.amount).replace(/\s/g, "");
+			var year = parseInt(form.year);
+			var day = parseInt(form.day);
+			
+			self.error = "";
+			if (!amount.match(/^[0-9]+$/) || parseInt(amount) <= 0) self.error = "Enter the number of casks.";
+			else if (!(year >= 1)) self.error = "Enter the year.";
+			else if (!(day >= 1 && day <= SEASON_DAYS)) self.error = "The day must be between 1 and " + SEASON_DAYS + ".";
+			else if (!planner.seasons[form.season]) self.error = "Choose a season.";
+			if (self.error) return false;
+			
+			var batch = create_batch({
+				product: form.product,
+				amount: amount,
+				quality: form.quality,
+				date: ((year - 1) * YEAR_DAYS) + (form.season * SEASON_DAYS) + day
+			});
+			if (!batch){
+				self.error = "Choose a product.";
+				return false;
+			}
+			
+			self.batches.push(batch);
+			refresh();
+			save();
+			return true;
+		}
+		
+		// Remove a batch (e.g. once the casks have been emptied)
+		function remove(batch){
+			var index = self.batches.indexOf(batch);
+			if (index == -1) return;
+			self.batches.splice(index, 1);
+			refresh();
+			save();
+		}
+		
+		// Batches reaching iridium quality on a day of the year currently shown
+		function ready_on(date){
+			if (!planner.cyear) return;
+			return ready[planner.cyear.start + date - 1];
+		}
+		
+		// Point the form at the year and season currently shown
+		function reset_form(){
+			self.error = "";
+			self.newbatch = {
+				product: self.newbatch.product || (self.products[0] && self.products[0].id),
+				amount: 1,
+				quality: 0,
+				year: planner.cyear ? planner.cyear.index + 1 : 1,
+				season: planner.cseason ? planner.cseason.index : 0,
+				day: self.newbatch.day || 1
+			};
+		}
+		
+		// Readable absolute day, e.g. "Fall 5, Year 2"
+		function format(date){
+			if (!date) return "";
+			var year = Math.floor((date - 1) / YEAR_DAYS);
+			var year_day = ((date - 1) % YEAR_DAYS) + 1;
+			var season = planner.seasons[Math.floor((year_day - 1) / SEASON_DAYS)];
+			return season.name + " " + (((year_day - 1) % SEASON_DAYS) + 1) + ", Year " + (year + 1);
+		}
+		
+		// Data for saving/exporting
+		function get_data(){
+			var data = {casks: self.casks > 0 ? Math.floor(self.casks) : default_casks, batches: []};
+			$.each(self.batches, function(i, batch){
+				data.batches.push({product: batch.product.id, amount: batch.amount, quality: batch.quality, date: batch.date});
+			});
+			return data;
+		}
+		
+		// Replace the cellar with saved/imported data; invalid batches are skipped
+		function set_data(data){
+			data = data || {};
+			self.casks = parseInt(data.casks) > 0 ? parseInt(data.casks) : default_casks;
+			self.batches = [];
+			$.each($.isArray(data.batches) ? data.batches : [], function(i, batch_data){
+				var batch = create_batch(batch_data);
+				if (batch) self.batches.push(batch);
+			});
+			refresh();
+		}
+		
+		function save(){
+			SAVE_JSON("cellar", get_data());
+		}
+		
+		function load(){
+			var data;
+			try { data = LOAD_JSON("cellar"); } catch (e){ data = null; }
+			set_data(data);
 		}
 	}
 	

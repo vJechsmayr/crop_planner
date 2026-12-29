@@ -63,6 +63,20 @@ The calculation for sell price of an item (without added Profession bonuses) is 
 
 ---
 
+### Cellar
+The Cellar tab in the sidebar keeps track of goods aging in casks. Enter a batch (product, number of casks, starting quality and the day the casks were filled) and the planner shows the days it reaches silver, gold and iridium quality. The iridium day also appears on the calendar. Batches are stored in the browser and are part of the export file; remove a batch once the casks are emptied.
+
+Days of aging from normal quality (from the <a href="https://stardewvalleywiki.com/Cask" target="_blank">wiki</a>, stored in config.json under <code>cellar</code>):
+
+| Product | Silver | Gold | Iridium |
+|---|---|---|---|
+| Wine | 14 | 28 | 56 |
+| Pale Ale | 9 | 17 | 34 |
+| Beer, Mead | 7 | 14 | 28 |
+| Cheese, Goat Cheese | 3 | 7 | 14 |
+
+---
+
 ### Profit-per-day
 Crop profits-per-day are calculated using the <b><i>minimum sell price</i></b> of a crop.<br>
 Profit per day: <code>((Total Yields * Sells For) - (Seed Price * Total Plantings)) / (Final Harvest Date - 1)</code>

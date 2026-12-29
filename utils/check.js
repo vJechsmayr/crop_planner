@@ -1,6 +1,6 @@
 // Checks run by the GitHub Action on every pull request (node utils/check.js)
 // - config.json is valid and every crop has the fields the planner needs
-// - every crop, seed and villager has an image with a matching file name
+// - every crop, seed, villager and cellar product has an image with a matching file name
 // - the scripts parse
 // - the ?v= parameters in index.html match VERSION in scripts/planner.js
 var fs = require("fs");
@@ -67,6 +67,24 @@ if (config){
 			var image = String(event.name).toLowerCase() + ".png";
 			if (!has_file("images/people", image)) errors.push(season + " " + event.day + ": missing images/people/" + image);
 		});
+	});
+}
+
+// Cellar products (aging times in casks)
+if (config){
+	var cellar = config.cellar || {};
+	if (!(cellar.casks > 0)) errors.push("cellar: casks must be a positive number");
+	if (!Array.isArray(cellar.products) || !cellar.products.length) errors.push("cellar: no products");
+	if (!has_file("images", "cellar") || !has_file("images/cellar", "cask.png")) errors.push("cellar: missing images/cellar/cask.png");
+	(cellar.products || []).forEach(function(product){
+		var name = "cellar product " + (product.id || product.name || "(without id)");
+		if (!product.id) errors.push(name + ": missing id");
+		if (!product.name) errors.push(name + ": missing name");
+		var days = product.days;
+		if (!Array.isArray(days) || days.length != 3 || !(days[0] > 0 && days[1] > days[0] && days[2] > days[1]))
+			errors.push(name + ": days must be three rising numbers (silver, gold, iridium)");
+		if (!has_file("images", "cellar") || !has_file("images/cellar", product.id + ".png"))
+			errors.push(name + ": missing images/cellar/" + product.id + ".png");
 	});
 }
 
